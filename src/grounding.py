@@ -5,7 +5,7 @@ from dataclasses import dataclass, replace
 
 import numpy as np
 
-from .actions import HUMAN
+from .actions import HUMAN, airborne
 from .colors import HUES
 from .encoder import Matrix
 from .evidence import PLACE, TRANSFER, Decision, EvidenceSearch
@@ -136,9 +136,37 @@ class GroundedSearch:
             return None
         return Decision(Match(self.index.frames[row], float(ranks[row])), "supported")
 
+    def jump(self, text: str, original: Decision) -> Decision:
+        poses = self.index.poses
+        if poses is None or original.reason != "supported":
+            return original
+        distance = max(1, round(0.5 * self.index.rate))
+        scores = self.base.search.scores(text)
+        for row in np.argsort(-scores):
+            if scores[row] < original.candidate.score - 0.025:
+                break
+            if self.index.frames[row].video_id != original.candidate.frame.video_id:
+                continue
+            a, b = row - distance, row + distance
+            if (
+                a < 0
+                or b >= len(poses)
+                or self.index.frames[a].video_id != self.index.frames[b].video_id
+            ):
+                continue
+            if airborne(poses[a], poses[row], poses[b]):
+                return Decision(Match(self.index.frames[row], float(scores[row])), "supported")
+        return replace(original, reason="no_jump_motion")
+
     def decide(self, text: str) -> Decision:
         original = self.base.decide(text)
         prompt = " ".join(text.lower().split()).strip(" .?")
+        if (
+            HUMAN.search(prompt)
+            and re.search(r"\b(?:jump|leap|hop)(?:s|ing|ping|ed|ped)?\b", prompt)
+            and not re.search(r"\b(?:before|after|not|without|never)\b", prompt)
+        ):
+            return self.jump(text, original)
         obj = request(prompt)
         if obj is None or self.index.thumbnails is None or original.reason == "missing_vivid_color":
             return original

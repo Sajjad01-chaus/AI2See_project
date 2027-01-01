@@ -104,6 +104,36 @@ def meeting_hands(rows: Matrix) -> float:
     return float(np.where(same_view & apart, np.clip(1 - gap / 0.25, 0, 1), 0).max())
 
 
+def airborne(before: Matrix, current: Matrix, after: Matrix) -> bool:
+    """Require a local vertical peak in both the upper body and feet in one view."""
+    if not len(before) or not len(after):
+        return False
+    for person in current:
+        height = max(1.0, float(person[3]))
+        if person[4] < 0.4 or height < 32:
+            continue
+        points = person[5:56].reshape(17, 3)[[5, 6, 15, 16]]
+        if np.any(points[:, 2] <= VISIBLE):
+            continue
+        for other in (before, after):
+            rows = other[(other[:, 59] == person[59]) & (other[:, 4] >= 0.4)]
+            if not len(rows):
+                break
+            distance = np.linalg.norm(rows[:, :2] - person[:2], axis=1)
+            nearest = rows[distance.argmin()]
+            if distance.min() > 0.65 * height or abs(nearest[3] - height) > 0.35 * height:
+                break
+            reference = nearest[5:56].reshape(17, 3)[[5, 6, 15, 16]]
+            if np.any(reference[:, 2] <= VISIBLE):
+                break
+            dy = (reference[:, 1] - points[:, 1]) / height
+            if dy[:2].mean() < 0.04 or dy[2:].min() < 0.05:
+                break
+        else:
+            return True
+    return False
+
+
 class Posture:
     def __init__(self, frames: list[Frame], poses: list[Matrix]):
         self.frame_count = len(frames)

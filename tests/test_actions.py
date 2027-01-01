@@ -3,7 +3,7 @@ from collections.abc import Sequence
 import numpy as np
 import pytest
 
-from src.actions import Intent, Posture, intent, meeting_hands
+from src.actions import Intent, Posture, airborne, intent, meeting_hands
 from src.encoder import Matrix
 from src.index import Index
 from src.regions import VIEWS
@@ -53,6 +53,24 @@ def test_static_figure_does_not_supply_motion() -> None:
     assert stationary.score(Intent("stand", None))[1] > 0
     assert intent("a mannequin standing at a window") is None
     assert intent("a person in blue standing up") == Intent("rise", "blue")
+
+
+def test_jump_requires_both_feet_and_a_rise_and_fall() -> None:
+    ground = figure()
+    points = ground[0, 5:56].reshape(17, 3)
+    points[15:17] = (50, 100, 0.9)
+    peak = ground.copy()
+    raised = peak[0, 5:56].reshape(17, 3)
+    raised[:, 1] -= 12
+    assert airborne(ground, peak, ground)
+    assert not airborne(ground, peak, peak)
+    raised[15, 1] = 100
+    assert not airborne(ground, peak, ground)
+    raised[15] = (50, 88, 0)
+    assert not airborne(ground, peak, ground)
+    raised[15, 2] = 0.9
+    peak[0, 59] = 400
+    assert not airborne(ground, peak, ground)
 
 
 def test_hidden_head_cannot_support_standing() -> None:
