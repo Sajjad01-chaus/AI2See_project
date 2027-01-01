@@ -8,7 +8,7 @@ from zipfile import BadZipFile
 
 import numpy as np
 
-from . import colors, details
+from . import colors, details, previews
 from .common import log
 from .encoder import Images, Matrix
 from .pose import PoseDetector
@@ -28,6 +28,7 @@ class Index:
     poses: list[Matrix] | None = None
     fine: Matrix | None = None
     vivid: Matrix | None = None
+    thumbnails: list[bytes] | None = None
 
     def validate(self) -> None:
         if not math.isfinite(self.rate) or self.rate <= 0:
@@ -73,6 +74,10 @@ class Index:
                 or not np.allclose(np.linalg.norm(self.fine, axis=2), 1, atol=1e-5)
             ):
                 raise ValueError("Invalid detail embeddings or anchor count")
+        if self.thumbnails is not None and (
+            len(self.thumbnails) != len(self.frames) or not all(self.thumbnails)
+        ):
+            raise ValueError("Preview count does not match frame count")
         if self.vivid is not None and (
             self.vivid.shape != (len(self.frames), len(colors.HUES))
             or self.vivid.dtype != np.float32
@@ -105,7 +110,12 @@ class Index:
             "center_crop": self.center_crop,
             "frames": [asdict(f) for f in self.frames],
         }
-        arrays = {"vectors": self.vectors}
+        arrays: dict[str, np.ndarray[tuple[int, ...], np.dtype[np.generic]]] = {
+            "vectors": self.vectors
+        }
+        if self.thumbnails is not None:
+            doc["jpeg_sizes"] = [len(data) for data in self.thumbnails]
+            arrays["jpeg"] = np.frombuffer(b"".join(self.thumbnails), dtype=np.uint8)
         if self.vivid is not None:
             doc["color_schema"] = 1
             arrays["vivid"] = self.vivid
@@ -149,6 +159,19 @@ class Index:
                     poses = list(np.split(records, np.cumsum(counts)[:-1]))
                 if doc.get("color_schema", 1) != 1:
                     raise ValueError("Unsupported color schema. Rebuild the index.")
+                thumbnails = None
+                if "jpeg_sizes" in doc:
+                    sizes = doc["jpeg_sizes"]
+                    packed = data["jpeg"]
+                    if (
+                        packed.dtype != np.uint8
+                        or packed.ndim != 1
+                        or len(sizes) != len(doc["frames"])
+                        or any(type(n) is not int or n <= 0 for n in sizes)
+                        or sum(sizes) != len(packed)
+                    ):
+                        raise ValueError("Invalid preview lengths")
+                    thumbnails = [x.tobytes() for x in np.split(packed, np.cumsum(sizes)[:-1])]
                 index = cls(
                     name,
                     doc["fps"],
@@ -159,6 +182,7 @@ class Index:
                     poses,
                     fine,
                     data["vivid"] if "color_schema" in doc else None,
+                    thumbnails,
                 )
             index.validate()
         except (KeyError, TypeError, BadZipFile, EOFError) as exc:
@@ -183,6 +207,7 @@ def build(
     detections: list[Matrix] = []
     detail_vectors: list[Matrix] = []
     counts: list[Matrix] = []
+    thumbnails: list[bytes] = []
     for vid, path in sources(directory).items():
         start = perf_counter()
         count = len(rows)
@@ -192,6 +217,8 @@ def build(
             if regions:
                 local.append(encode_tiles(images, encoder, batch_size))
                 counts.extend(colors.vivid(image) for image in images)
+                if name == "clip":
+                    thumbnails.extend(previews.pack(image) for image in images)
             if pose is not None:
                 detections.extend(pose.detect(im) for im in images)
             for frame, image in batch:
@@ -210,4 +237,5 @@ def build(
         poses=detections if pose is not None else None,
         fine=np.stack(detail_vectors) if fine else None,
         vivid=np.stack(counts) if counts else None,
+        thumbnails=thumbnails or None,
     )
