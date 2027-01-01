@@ -3,7 +3,7 @@ from collections.abc import Sequence
 import numpy as np
 import pytest
 
-from src.actions import Intent, Posture, intent
+from src.actions import Intent, Posture, intent, meeting_hands
 from src.encoder import Matrix
 from src.index import Index
 from src.regions import VIEWS
@@ -32,6 +32,18 @@ def test_reach_with_hidden_legs_and_one_visible_wrist() -> None:
     assert cues(figure(60), pose).score(request)[1] > 0.9
     pose[0, 5 + 9 * 3 + 2] = 0
     assert cues(figure(60), pose).score(request)[1] == 0
+
+
+def test_meeting_requires_two_visible_reaches_in_one_view() -> None:
+    pair = np.concatenate((figure(72), figure(73)))
+    pair[1, 0] = 95
+    pair[1, 20] = pair[1, 23] = 95
+    assert meeting_hands(pair) > 0.9
+    pair[1, 59] = 10
+    assert meeting_hands(pair) == 0
+    pair[1, 59] = 0
+    pair[1, 34] = 0.1
+    assert meeting_hands(pair) == 0
 
 
 def test_static_figure_does_not_supply_motion() -> None:

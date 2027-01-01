@@ -8,7 +8,7 @@ from zipfile import BadZipFile
 
 import numpy as np
 
-from . import details
+from . import colors, details
 from .common import log
 from .encoder import Images, Matrix
 from .pose import PoseDetector
@@ -27,6 +27,7 @@ class Index:
     regions: Matrix | None = None
     poses: list[Matrix] | None = None
     fine: Matrix | None = None
+    vivid: Matrix | None = None
 
     def validate(self) -> None:
         if not math.isfinite(self.rate) or self.rate <= 0:
@@ -72,6 +73,12 @@ class Index:
                 or not np.allclose(np.linalg.norm(self.fine, axis=2), 1, atol=1e-5)
             ):
                 raise ValueError("Invalid detail embeddings or anchor count")
+        if self.vivid is not None and (
+            self.vivid.shape != (len(self.frames), len(colors.HUES))
+            or self.vivid.dtype != np.float32
+            or not np.all((self.vivid >= 0) & (self.vivid <= colors.WINDOW**2))
+        ):
+            raise ValueError("Invalid vivid color counts")
         if self.poses is not None:
             if (
                 self.regions is None
@@ -99,6 +106,9 @@ class Index:
             "frames": [asdict(f) for f in self.frames],
         }
         arrays = {"vectors": self.vectors}
+        if self.vivid is not None:
+            doc["color_schema"] = 1
+            arrays["vivid"] = self.vivid
         if self.regions is not None:
             arrays["regions"] = self.regions
         if self.poses is not None:
@@ -137,6 +147,8 @@ class Index:
                     ):
                         raise ValueError("Invalid pose metadata")
                     poses = list(np.split(records, np.cumsum(counts)[:-1]))
+                if doc.get("color_schema", 1) != 1:
+                    raise ValueError("Unsupported color schema. Rebuild the index.")
                 index = cls(
                     name,
                     doc["fps"],
@@ -146,6 +158,7 @@ class Index:
                     data["regions"] if doc["version"] >= 2 else None,
                     poses,
                     fine,
+                    data["vivid"] if "color_schema" in doc else None,
                 )
             index.validate()
         except (KeyError, TypeError, BadZipFile, EOFError) as exc:
@@ -169,6 +182,7 @@ def build(
     local: list[Matrix] = []
     detections: list[Matrix] = []
     detail_vectors: list[Matrix] = []
+    counts: list[Matrix] = []
     for vid, path in sources(directory).items():
         start = perf_counter()
         count = len(rows)
@@ -177,6 +191,7 @@ def build(
             vectors.append(encoder.encode(images))
             if regions:
                 local.append(encode_tiles(images, encoder, batch_size))
+                counts.extend(colors.vivid(image) for image in images)
             if pose is not None:
                 detections.extend(pose.detect(im) for im in images)
             for frame, image in batch:
@@ -194,4 +209,5 @@ def build(
         regions=np.concatenate(local) if local else None,
         poses=detections if pose is not None else None,
         fine=np.stack(detail_vectors) if fine else None,
+        vivid=np.stack(counts) if counts else None,
     )

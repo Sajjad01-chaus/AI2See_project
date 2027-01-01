@@ -79,6 +79,31 @@ def motion(rows: Matrix, other: Matrix) -> tuple[Matrix, Matrix]:
     )
 
 
+def meeting_hands(rows: Matrix) -> float:
+    """Check whether two people in one detector view reach inward at the same height."""
+    rows = rows[rows[:, 4] >= 0.4]
+    if len(rows) < 2:
+        return 0.0
+    points = rows[:, 5:56].reshape(-1, 17, 3)
+    shoulders = points[:, 5:7]
+    center = shoulders[:, :, 0].mean(axis=1)
+    wrists = points[:, 9:11]
+    visible = (wrists[:, :, 2] > VISIBLE) & (shoulders[:, :, 2] > VISIBLE).all(
+        axis=1, keepdims=True
+    )
+    height = np.maximum(rows[:, 3], 1)
+    reach = (wrists[:, :, 0] - center[:, None]) / height[:, None]
+    left, arm_l = np.where(visible & (reach > 0.12))
+    right, arm_r = np.where(visible & (reach < -0.12))
+    if not len(left) or not len(right):
+        return 0.0
+    scale = (height[left, None] + height[right]) / 2
+    same_view = rows[left, 59, None] == rows[right, 59]
+    apart = center[right] - center[left, None] > 0.35 * scale
+    gap = np.linalg.norm(wrists[left, arm_l, None, :2] - wrists[right, arm_r, :2], axis=2) / scale
+    return float(np.where(same_view & apart, np.clip(1 - gap / 0.25, 0, 1), 0).max())
+
+
 class Posture:
     def __init__(self, frames: list[Frame], poses: list[Matrix]):
         self.frame_count = len(frames)
