@@ -5,15 +5,17 @@
     "device": "CPUExecutionProvider",
     "center_crop": false,
     "tiles_per_frame": 0,
+    "fine_frames": 0,
+    "fine_tiles_per_anchor": 0,
     "pose_model": null,
     "pose_revision": null,
     "fps": 2.0,
     "frames": 480,
     "index_bytes": 1082408,
     "warm_queries": 130,
-    "mean_ms": 6.658,
-    "median_ms": 5.988,
-    "p95_ms": 14.383,
+    "mean_ms": 6.079,
+    "median_ms": 5.496,
+    "p95_ms": 12.048,
     "results": [
       {
         "id": "Q01",
@@ -166,15 +168,17 @@
     "device": "CPUExecutionProvider",
     "center_crop": false,
     "tiles_per_frame": 6,
+    "fine_frames": 0,
+    "fine_tiles_per_anchor": 0,
     "pose_model": null,
     "pose_revision": null,
     "fps": 2.0,
     "frames": 480,
     "index_bytes": 6980894,
     "warm_queries": 130,
-    "mean_ms": 6.501,
-    "median_ms": 5.805,
-    "p95_ms": 13.945,
+    "mean_ms": 6.721,
+    "median_ms": 6.022,
+    "p95_ms": 13.883,
     "results": [
       {
         "id": "Q01",
@@ -327,15 +331,17 @@
     "device": "CPUExecutionProvider",
     "center_crop": false,
     "tiles_per_frame": 6,
+    "fine_frames": 0,
+    "fine_tiles_per_anchor": 0,
     "pose_model": "undeadrewrite/tessera-models/yolov8n-pose.onnx",
     "pose_revision": "dce41fb15452eeec1bc965c62fc319aff3646ff2",
     "fps": 2.0,
     "frames": 480,
     "index_bytes": 8044344,
     "warm_queries": 130,
-    "mean_ms": 6.409,
-    "median_ms": 5.751,
-    "p95_ms": 13.341,
+    "mean_ms": 6.559,
+    "median_ms": 6.021,
+    "p95_ms": 13.116,
     "results": [
       {
         "id": "Q01",
@@ -423,6 +429,169 @@
         "ranked": [
           "V3",
           6.0
+        ]
+      },
+      {
+        "id": "Q09",
+        "raw": [
+          "V4",
+          0.5
+        ],
+        "ranked": [
+          "V4",
+          0.0
+        ]
+      },
+      {
+        "id": "Q10",
+        "raw": [
+          "V3",
+          0.0
+        ],
+        "ranked": [
+          "V3",
+          5.5
+        ]
+      },
+      {
+        "id": "Q11",
+        "raw": [
+          "V2",
+          50.5
+        ],
+        "ranked": [
+          "V4",
+          34.5
+        ]
+      },
+      {
+        "id": "Q12",
+        "raw": [
+          "V3",
+          5.5
+        ],
+        "ranked": [
+          "V3",
+          43.5
+        ]
+      },
+      {
+        "id": "Q13",
+        "raw": [
+          "V4",
+          1.0
+        ],
+        "ranked": [
+          "V4",
+          9.5
+        ]
+      }
+    ]
+  },
+  {
+    "model": "Xenova/clip-vit-base-patch32",
+    "revision": "6b7c523703ae26e39be4b03774966f8571c7f523",
+    "device": "CPUExecutionProvider",
+    "center_crop": false,
+    "tiles_per_frame": 6,
+    "fine_frames": 24,
+    "fine_tiles_per_anchor": 45,
+    "pose_model": "undeadrewrite/tessera-models/yolov8n-pose.onnx",
+    "pose_revision": "dce41fb15452eeec1bc965c62fc319aff3646ff2",
+    "fps": 2.0,
+    "frames": 480,
+    "index_bytes": 10256560,
+    "warm_queries": 130,
+    "mean_ms": 7.888,
+    "median_ms": 6.772,
+    "p95_ms": 13.586,
+    "results": [
+      {
+        "id": "Q01",
+        "raw": [
+          "V3",
+          18.5
+        ],
+        "ranked": [
+          "V1",
+          30.0
+        ]
+      },
+      {
+        "id": "Q02",
+        "raw": [
+          "V2",
+          19.0
+        ],
+        "ranked": [
+          "V2",
+          16.5
+        ]
+      },
+      {
+        "id": "Q03",
+        "raw": [
+          "V2",
+          35.5
+        ],
+        "ranked": [
+          "V2",
+          35.5
+        ]
+      },
+      {
+        "id": "Q04",
+        "raw": [
+          "V1",
+          5.0
+        ],
+        "ranked": [
+          "V1",
+          5.0
+        ]
+      },
+      {
+        "id": "Q05",
+        "raw": [
+          "V2",
+          19.0
+        ],
+        "ranked": [
+          "V2",
+          52.0
+        ]
+      },
+      {
+        "id": "Q06",
+        "raw": [
+          "V2",
+          19.0
+        ],
+        "ranked": [
+          "V1",
+          20.0
+        ]
+      },
+      {
+        "id": "Q07",
+        "raw": [
+          "V2",
+          12.5
+        ],
+        "ranked": [
+          "V2",
+          12.0
+        ]
+      },
+      {
+        "id": "Q08",
+        "raw": [
+          "V3",
+          5.5
+        ],
+        "ranked": [
+          "V3",
+          10.0
         ]
       },
       {
