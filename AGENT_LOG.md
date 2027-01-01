@@ -25,3 +25,11 @@ I kept full-frame CLIP at 2 FPS. At the same 4 FPS sampling rate, SigLIP 2 took 
 ## Stage 2 follow-up
 
 I asked Codex to check alternate wording and unrelated videos before I locked the snapshot. I kept a second set of prompts aside, committed the ranker and then examined the results. The reach and standing paraphrases improved, but the pink seating and snack paraphrases still missed. I left those queries in the [transfer report](docs/transfer.md) and kept the scoring rules fixed during evaluation. I checked the fine crops and used the actual model-selected views for three of the four small-object examples.
+
+# How I used Codex in Stage 3
+
+**Instruction.** I asked Codex to complete Stage 3 from the unlocked packet after I submitted Stage 2. Codex saved the earlier predictions, proposed and implemented the checks, inspected the frames and ran the comparisons.
+
+**Check.** I used the saved first pass to investigate Q17. A crop from the gym won even though the context scores were nearly tied. I had Codex test the correction on synthetic examples, compare the selected frames with sequential decoding and replay the results from clean source archives.
+
+**Decision.** I kept the cap on the crop bonus and recorded Q17 as development after the correction. I kept the rejection thresholds fixed for the last eight prompts and documented the missed purse and two earlier false matches in [my report](docs/stage3.md).

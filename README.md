@@ -2,6 +2,22 @@
 
 I built a Python command-line tool that searches silent videos using natural language. I index the clips once, then search the saved frame embeddings for the strongest match across the whole collection.
 
+## Stage 3 · Negative queries
+
+I rejected four wrong matches, recovered the sign and the exchange, and kept all 13 earlier answers unchanged. These are my judgments on the supplied footage. On eight additional prompts I reserved for the final check, I got seven right. I rejected a real handbag described as a “tan purse.”
+
+[My calibration and all 20 comparisons](docs/stage3.md) · [Frozen baseline](results/stage3/baseline.json) · [Final answers](results/stage3/answers.json) · [Matches](results/stage3/matches.jpg) · [Rejections](results/stage3/rejections.jpg) · [Agent log](AGENT_LOG.md) · [Changelog](CHANGELOG.md)
+
+I used Python 3.12 and a fresh index of all four MP4s. I replace `videos` with my local video directory and `queries.json` with [the 20 queries](results/stage3/queries.json). I rebuild older indexes to include the color check.
+
+```sh
+python -m pip install -r requirements.txt
+python main.py index --videos videos --out index
+python main.py search --index index --queries queries.json --out answers.json
+```
+
+I keep the original `FOUND` fields and ranking score. For insufficient evidence I return only the ID and `"status": "NOT_FOUND"`. I record the reason on stderr. Invalid inputs and processing failures exit with an error. To replay the Stage 2 ranker I add `--rank-only` to search. I use the earlier snapshots below to reproduce historical measurements.
+
 ## Stage 2 · Small objects and interactions
 
 I searched four clips together. My frozen baseline picked a seated person at 1 s for **getting up from the chair**. I added a check for upward shoulder movement on both sides of the candidate frame. My new answer is 9.5 s, between sitting at 9 s and standing at 10 s.
@@ -23,7 +39,7 @@ I used Python 3.12 on Windows with a Ryzen 7 7445HS CPU. I kept all four videos 
 ```sh
 python -m pip install -r requirements.txt
 python main.py index --videos videos --out index
-python main.py search --index index --queries queries.json --out answers.json
+python main.py search --index index --queries queries.json --out answers.json --rank-only
 ```
 
 I use each MP4 filename without its extension as the video ID. The query file is a UTF-8 JSON array of objects with `id` and `text`. I return one answer per input in the same order, with `id`, `status`, `video_id`, `time_s` and `score`. In Stages 1 and 2 I return the highest-ranked frame for a valid request. If decoding or inference fails, the command exits with an error and writes diagnostics to stderr.
@@ -34,7 +50,7 @@ I sample at 2 FPS and save CLIP embeddings for the full frame and six overlappin
 
 ## Stage 1 · Original two-clip baseline
 
-I kept [my original snapshot](https://github.com/Sajjad01-chaus/AI2See_project/tree/e9439781b2102098f28a5b71bf6e0eafa37814e7), [answers](results/stage1/answers.json) and [experiments](docs/stage1.md). To reproduce that baseline here I use only the first two clips, the Stage 1 queries and `--global-only` on the index command.
+I kept [my original snapshot](https://github.com/Sajjad01-chaus/AI2See_project/tree/e9439781b2102098f28a5b71bf6e0eafa37814e7), [answers](results/stage1/answers.json) and [experiments](docs/stage1.md). To reproduce that baseline here I use only the first two clips, the Stage 1 queries, `--global-only` at indexing and `--rank-only` at search.
 
 ### Why I chose the original design
 

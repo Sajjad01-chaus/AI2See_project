@@ -33,3 +33,14 @@ I kept the [exact Stage 1 snapshot](https://github.com/Sajjad01-chaus/AI2See_pro
 | [23d01d6](https://github.com/Sajjad01-chaus/AI2See_project/commit/23d01d6) | I saved the new evidence, benchmark results and comparisons on alternate wording and unrelated clips. |
 
 I recorded the effect of adding four distractor videos in my [transfer report](docs/transfer.md).
+
+## Stage 3 — Negative queries
+
+| Commit | What I changed and why |
+|---|---|
+| [7dd660b](https://github.com/Sajjad01-chaus/AI2See_project/commit/7dd660b) | I saved 20 baseline matches and chose a calibration split before changing search. |
+| [87f87cb](https://github.com/Sajjad01-chaus/AI2See_project/commit/87f87cb) | I added color counts and a two-person wrist check after inspecting the coach and exchange. |
+| [6bab1db](https://github.com/Sajjad01-chaus/AI2See_project/commit/6bab1db) | I fixed the first rejection rule and preserved the earlier ranker. |
+| [2170640](https://github.com/Sajjad01-chaus/AI2See_project/commit/2170640) | I saved the handbag regression and reserved eight more prompts. |
+| [252176c](https://github.com/Sajjad01-chaus/AI2See_project/commit/252176c) | I limited the influence of a crop when context scores nearly tie. |
+| [ae34a36](https://github.com/Sajjad01-chaus/AI2See_project/commit/ae34a36) | I verified the answers and saved evidence for all seven new queries. |
