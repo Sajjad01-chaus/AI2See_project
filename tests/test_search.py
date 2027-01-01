@@ -44,7 +44,12 @@ def test_two_command_contract(tmp_path: Path) -> None:
     clip(folder / "alpha.mp4", (255, 0, 0))
     clip(folder / "z-9.mp4", (0, 0, 255))
     data = tmp_path / "features"
-    with patch("main.VisionEncoder", return_value=ToyVision()):
+    with (
+        patch("main.VisionEncoder", return_value=ToyVision()),
+        patch("main.pose_asset"),
+        patch("main.PoseDetector") as detector,
+    ):
+        detector.return_value.detect.return_value = np.empty((0, 60), np.float32)
         run(parser().parse_args(["index", "--videos", str(folder), "--out", str(data)]))
     db = Index.load(data)
     assert [r.time_s for r in db.frames] == [0, 0.5, 0, 0.5]

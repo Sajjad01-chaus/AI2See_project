@@ -4,9 +4,21 @@ from itertools import groupby
 
 import numpy as np
 
+from .actions import Posture, intent
 from .encoder import Matrix, Text
 from .index import Index
 from .video import Frame
+
+
+def scene_prompt(text: str) -> str:
+    subject = re.split(
+        r"\s+(?:with|near|in|on|at|of|by|behind|beside)\s+", text, maxsplit=1, flags=re.I
+    )[0]
+    if re.search(
+        r"\b(?:room|area|lobby|interior|space|hall|hallway|corridor|plaza)$", subject, re.I
+    ):
+        return "security camera footage of " + text
+    return text
 
 
 @dataclass(frozen=True)
@@ -39,14 +51,33 @@ def ordered_support(index: Index, scores: Matrix, after: bool) -> Matrix:
 
 
 class Search:
-    def __init__(self, index: Index, encoder: Text, raw: bool = False):
+    def __init__(
+        self,
+        index: Index,
+        encoder: Text,
+        raw: bool = False,
+        *,
+        local_weight: float = 0.5,
+        use_pose: bool = True,
+    ):
         self.index = index
         self.encoder = encoder
         self.raw = raw
+        self.local_weight = local_weight
+        self.posture = (
+            Posture(index.frames, index.poses)
+            if use_pose and index.poses is not None and not raw
+            else None
+        )
 
     def cosine(self, text: str) -> Matrix:
-        vector = self.encoder.encode([text])[0]
-        return np.asarray(self.index.vectors @ vector, dtype=np.float32)
+        multi_view = not self.raw and self.index.regions is not None and self.local_weight != 0
+        vector = self.encoder.encode([scene_prompt(text) if multi_view else text])[0]
+        full = np.asarray(self.index.vectors @ vector, dtype=np.float32)
+        if self.raw or self.index.regions is None or self.local_weight == 0:
+            return full
+        local = (self.index.regions @ vector).max(axis=1)
+        return np.asarray(full + (local - full) * self.local_weight, dtype=np.float32)
 
     def scores(self, text: str) -> Matrix:
         if self.raw:
@@ -56,7 +87,11 @@ class Search:
         )
         parts = re.split(r"\s+(after|before)\s+", prompt, maxsplit=1, flags=re.IGNORECASE)
         if len(parts) != 3:
-            return self.cosine(prompt or text)
+            scores = self.cosine(prompt or text)
+            action = intent(prompt)
+            if action and self.posture is not None:
+                scores += 0.04 * self.posture.score(action)
+            return scores
         target, relation, cue = parts
         if re.match(r"\d", cue):
             return self.cosine(prompt)

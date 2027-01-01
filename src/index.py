@@ -10,9 +10,10 @@ import numpy as np
 
 from .common import log
 from .encoder import Images, Matrix
+from .pose import PoseDetector
 from .regions import VIEWS, encode_tiles
 from .video import Frame, sample, sources
-from .weights import MODELS
+from .weights import MODELS, POSE_REVISION
 
 
 @dataclass
@@ -23,6 +24,7 @@ class Index:
     vectors: Matrix
     center_crop: bool = False
     regions: Matrix | None = None
+    poses: list[Matrix] | None = None
 
     def validate(self) -> None:
         if not math.isfinite(self.rate) or self.rate <= 0:
@@ -59,12 +61,25 @@ class Index:
                 np.linalg.norm(self.regions, axis=2), 1, atol=1e-5
             ):
                 raise ValueError("Expected normalized float32 region embeddings")
+        if self.poses is not None:
+            if (
+                self.regions is None
+                or len(self.poses) != len(self.frames)
+                or any(
+                    p.ndim != 2
+                    or p.shape[1] != 60
+                    or p.dtype != np.float32
+                    or not np.isfinite(p).all()
+                    for p in self.poses
+                )
+            ):
+                raise ValueError("Pose rows do not align with frames")
 
     def save(self, directory: Path) -> int:
         self.validate()
         directory.mkdir(parents=True, exist_ok=True)
         path = directory / "frames.npz"
-        doc = {
+        doc: dict[str, object] = {
             "version": 2 if self.regions is not None else 1,
             "model": self.model,
             "revision": MODELS[self.model].revision,
@@ -72,13 +87,14 @@ class Index:
             "center_crop": self.center_crop,
             "frames": [asdict(f) for f in self.frames],
         }
+        arrays = {"vectors": self.vectors}
+        if self.regions is not None:
+            arrays["regions"] = self.regions
+        if self.poses is not None:
+            doc.update(version=3, pose_revision=POSE_REVISION, counts=[len(p) for p in self.poses])
+            arrays["poses"] = np.concatenate(self.poses)
         with path.with_suffix(".tmp").open("wb") as stream:
-            if self.regions is None:
-                np.savez(stream, vectors=self.vectors, metadata=json.dumps(doc))
-            else:
-                np.savez(
-                    stream, vectors=self.vectors, metadata=json.dumps(doc), regions=self.regions
-                )
+            np.savez(stream, allow_pickle=False, metadata=json.dumps(doc), **arrays)
         path.with_suffix(".tmp").replace(path)
         return path.stat().st_size
 
@@ -88,15 +104,28 @@ class Index:
             with np.load(directory / "frames.npz", allow_pickle=False) as data:
                 doc = json.loads(data["metadata"].item())
                 name = doc["model"]
-                if doc["version"] not in (1, 2) or doc["revision"] != MODELS[name].revision:
+                if doc["version"] not in (1, 2, 3) or doc["revision"] != MODELS[name].revision:
                     raise ValueError("Index format or weight revision changed. Rebuild the index.")
+                poses = None
+                if doc["version"] == 3:
+                    counts = doc["counts"]
+                    records = data["poses"]
+                    if (
+                        doc["pose_revision"] != POSE_REVISION
+                        or len(counts) != len(doc["frames"])
+                        or any(type(x) is not int or x < 0 for x in counts)
+                        or sum(counts) != len(records)
+                    ):
+                        raise ValueError("Invalid pose metadata")
+                    poses = list(np.split(records, np.cumsum(counts)[:-1]))
                 index = cls(
                     name,
                     doc["fps"],
                     [Frame(**f) for f in doc["frames"]],
                     data["vectors"],
                     doc["center_crop"],
-                    data["regions"] if doc["version"] == 2 else None,
+                    data["regions"] if doc["version"] >= 2 else None,
+                    poses,
                 )
             index.validate()
         except (KeyError, TypeError, BadZipFile, EOFError) as exc:
@@ -112,10 +141,12 @@ def build(
     batch_size: int = 4,
     *,
     regions: bool = False,
+    pose: PoseDetector | None = None,
 ) -> Index:
     rows: list[Frame] = []
     vectors: list[Matrix] = []
     local: list[Matrix] = []
+    detections: list[Matrix] = []
     for vid, path in sources(directory).items():
         start = perf_counter()
         count = len(rows)
@@ -124,10 +155,17 @@ def build(
             vectors.append(encoder.encode(images))
             if regions:
                 local.append(encode_tiles(images, encoder, batch_size))
+            if pose is not None:
+                detections.extend(pose.detect(im) for im in images)
             rows.extend(frame for frame, _ in batch)
         log(
             "indexed", video=vid, frames=len(rows) - count, seconds=round(perf_counter() - start, 3)
         )
     return Index(
-        name, rate, rows, np.concatenate(vectors), regions=np.concatenate(local) if local else None
+        name,
+        rate,
+        rows,
+        np.concatenate(vectors),
+        regions=np.concatenate(local) if local else None,
+        poses=detections if pose is not None else None,
     )

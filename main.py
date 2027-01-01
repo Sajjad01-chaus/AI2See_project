@@ -14,8 +14,9 @@ from onnxruntime.capi.onnxruntime_pybind11_state import (
 from src.common import log, queries, write_json
 from src.encoder import TextEncoder, VisionEncoder
 from src.index import Index, build
+from src.pose import PoseDetector
 from src.retrieval import Search
-from src.weights import MODELS
+from src.weights import MODELS, pose_asset
 
 
 def parser() -> argparse.ArgumentParser:
@@ -27,6 +28,7 @@ def parser() -> argparse.ArgumentParser:
     create.add_argument("--videos", type=Path, required=True)
     create.add_argument("--out", type=Path, required=True)
     create.add_argument("--fps", type=float, default=2.0)
+    create.add_argument("--no-pose", action="store_true", help="Skip human pose estimation")
     create.add_argument(
         "--global-only", action="store_true", help="Build the original single-view index"
     )
@@ -55,6 +57,7 @@ def run(args: argparse.Namespace) -> None:
             args.fps,
             VisionEncoder(args.model, args.center_crop),
             regions=not args.global_only,
+            pose=None if args.global_only or args.no_pose else PoseDetector(pose_asset()),
         )
         ix.center_crop = args.center_crop
         size = ix.save(args.out)

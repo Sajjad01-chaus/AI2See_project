@@ -38,14 +38,26 @@ MODELS = {
 }
 
 
+POSE_REPO = "undeadrewrite/tessera-models"
+POSE_REVISION = "dce41fb15452eeec1bc965c62fc319aff3646ff2"
+
+
+def pose_asset() -> Path:
+    return _download("pose", "yolov8n-pose.onnx", 13514518, POSE_REPO, POSE_REVISION)
+
+
 def asset(name: str, filename: str, size: int) -> Path:
     model = MODELS[name]
+    return _download(name, filename, size, model.repo, model.revision)
+
+
+def _download(name: str, filename: str, size: int, repo: str, revision: str) -> Path:
     path = Path(os.getenv("VIDEO_MODEL_CACHE", ".models")) / name / filename
     if path.is_file() and path.stat().st_size == size:
         return path
     path.parent.mkdir(parents=True, exist_ok=True)
     partial = path.with_suffix(path.suffix + ".partial")
-    url = f"https://huggingface.co/{model.repo}/resolve/{model.revision}/{filename}"
+    url = f"https://huggingface.co/{repo}/resolve/{revision}/{filename}"
     for attempt in range(5):
         start = partial.stat().st_size if partial.exists() else 0
         log("download", model=name, asset=filename, offset=start, expected=size)
@@ -70,4 +82,4 @@ def asset(name: str, filename: str, size: int) -> Path:
             if attempt == 4:
                 raise OSError(f"Could not fetch {filename} for {name}") from exc
         time.sleep(2**attempt)
-    raise OSError(f"Size mismatch for {filename} from {model.repo}")
+    raise OSError(f"Size mismatch for {filename} from {repo}")
