@@ -1,0 +1,66 @@
+[
+  {
+    "id": "W1P",
+    "text": "A coach with a white body moves past cars."
+  },
+  {
+    "id": "W1N",
+    "text": "A coach with a green body moves past cars."
+  },
+  {
+    "id": "W2P",
+    "text": "A bike rider on the asphalt between vehicles."
+  },
+  {
+    "id": "W2N",
+    "text": "A bike rider crossing the waiting room."
+  },
+  {
+    "id": "W3P",
+    "text": "A passenger sitting beside a beige handbag."
+  },
+  {
+    "id": "W3N",
+    "text": "A passenger sitting beside a violin."
+  },
+  {
+    "id": "W4P",
+    "text": "Someone walking across the wooden basketball court."
+  },
+  {
+    "id": "W4N",
+    "text": "Someone skiing across the wooden basketball court."
+  },
+  {
+    "id": "W5P",
+    "text": "A person reaching across the snack table."
+  },
+  {
+    "id": "W5N",
+    "text": "A person doing a handstand by the snack table."
+  },
+  {
+    "id": "W6P",
+    "text": "A person sitting on a bench in a lobby."
+  },
+  {
+    "id": "W6N",
+    "text": "A zebra in a lobby with benches."
+  },
+  {
+    "id": "W7P",
+    "text": "A basketball hoop inside a gymnasium."
+  },
+  {
+    "id": "W7N",
+    "text": "A swimming pool inside a gymnasium."
+  },
+  {
+    "id": "W8P",
+    "text": "There are snacks for sale by the lockers."
+  },
+  {
+    "id": "W8N",
+    "text": "There is a truck parked by the lockers."
+  }
+]

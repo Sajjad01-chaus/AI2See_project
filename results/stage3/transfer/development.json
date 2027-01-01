@@ -1,0 +1,98 @@
+[
+  {
+    "id": "D1P",
+    "text": "A white bus is passing the parked cars."
+  },
+  {
+    "id": "D1N",
+    "text": "A yellow bus is passing the parked cars."
+  },
+  {
+    "id": "D2P",
+    "text": "A cyclist riding through the parking lot."
+  },
+  {
+    "id": "D2N",
+    "text": "A cyclist riding through the gym."
+  },
+  {
+    "id": "D3P",
+    "text": "A person wearing sunglasses at the snack table."
+  },
+  {
+    "id": "D3N",
+    "text": "A person wearing a motorcycle helmet at the snack table."
+  },
+  {
+    "id": "D4P",
+    "text": "A backpack on the black bench in the waiting room."
+  },
+  {
+    "id": "D4N",
+    "text": "A bicycle on the black bench in the waiting room."
+  },
+  {
+    "id": "D5P",
+    "text": "A person seated on the pink bench."
+  },
+  {
+    "id": "D5N",
+    "text": "A dog seated on the pink bench."
+  },
+  {
+    "id": "D6P",
+    "text": "A basketball hoop above the gym floor."
+  },
+  {
+    "id": "D6N",
+    "text": "A chandelier above the gym floor."
+  },
+  {
+    "id": "D7P",
+    "text": "Someone reaching toward the drinks in the gym."
+  },
+  {
+    "id": "D7N",
+    "text": "Someone riding a skateboard in the gym."
+  },
+  {
+    "id": "D8P",
+    "text": "A small red fire hydrant near the parking lot."
+  },
+  {
+    "id": "D8N",
+    "text": "A small purple fire hydrant near the parking lot."
+  },
+  {
+    "id": "D9P",
+    "text": "The vending area has snacks on a folding table."
+  },
+  {
+    "id": "D9N",
+    "text": "The vending area has a birthday cake on a folding table."
+  },
+  {
+    "id": "D10P",
+    "text": "A row of lockers beside the snack table."
+  },
+  {
+    "id": "D10N",
+    "text": "A row of lockers beside the pink benches."
+  },
+  {
+    "id": "D11P",
+    "text": "A white coach passes through the foreground."
+  },
+  {
+    "id": "D11N",
+    "text": "A bright yellow coach passes through the foreground."
+  },
+  {
+    "id": "D12P",
+    "text": "A person in a blue shirt rises from a chair behind the snack table."
+  },
+  {
+    "id": "D12N",
+    "text": "A person in a blue shirt jumps over the snack table."
+  }
+]
