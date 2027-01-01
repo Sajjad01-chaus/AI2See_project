@@ -44,3 +44,5 @@ I recorded the effect of adding four distractor videos in my [transfer report](d
 | [2170640](https://github.com/Sajjad01-chaus/AI2See_project/commit/2170640) | I saved the handbag regression and reserved eight more prompts. |
 | [252176c](https://github.com/Sajjad01-chaus/AI2See_project/commit/252176c) | I limited the influence of a crop when context scores nearly tie. |
 | [ae34a36](https://github.com/Sajjad01-chaus/AI2See_project/commit/ae34a36) | I verified the answers and saved evidence for all seven new queries. |
+
+I followed [my first Stage 3 release](https://github.com/Sajjad01-chaus/AI2See_project/commit/f2db4e6) with separate commits for the evaluation split (`b7a4ea0`), private previews (`719c1ba`), detector (`e82b392`), object and setting checks (`adf2b6a`), jump evidence (`4cdf8f7`), first comparison (`00117c1`) and second-instance color correction (`e53f40b`). I recorded the costs and remaining false matches in [my follow-up report](docs/stage3-transfer.md).

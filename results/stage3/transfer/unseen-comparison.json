@@ -64,12 +64,9 @@
     },
     "after": {
       "id": "U2N",
-      "status": "FOUND",
-      "video_id": "cedar",
-      "time_s": 10.52514,
-      "score": 0.289634
+      "status": "NOT_FOUND"
     },
-    "reason": "supported"
+    "reason": "missing_color"
   },
   {
     "id": "U3P",
@@ -82,9 +79,12 @@
     },
     "after": {
       "id": "U3P",
-      "status": "NOT_FOUND"
+      "status": "FOUND",
+      "video_id": "pine",
+      "time_s": 18.0,
+      "score": 0.312381
     },
-    "reason": "missing_color"
+    "reason": "supported"
   },
   {
     "id": "U3N",

@@ -28,12 +28,9 @@
     },
     "after": {
       "id": "W1N",
-      "status": "FOUND",
-      "video_id": "V2",
-      "time_s": 16.0,
-      "score": 0.273136
+      "status": "NOT_FOUND"
     },
-    "reason": "supported"
+    "reason": "missing_color"
   },
   {
     "id": "W2P",

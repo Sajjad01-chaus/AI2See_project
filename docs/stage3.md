@@ -1,5 +1,7 @@
 # Stage 3 · When I return no match
 
+I kept this report for the first Stage 3 release. My [follow-up evaluation](stage3-transfer.md) covers the current detector, additional checks, new footage and updated costs. The 20 supplied answers are identical across both revisions.
+
 On the 20 supplied questions I judged 16 requests present and four absent. I rejected **four false matches**, recovered two genuine events the baseline missed and lost **zero genuine matches** in my final run. I lost one in my first attempt. On eight new prompts I kept separate for the last check, I got seven right. These are my visual judgments on a small sample.
 
 [All queries](../results/stage3/queries.json) · [Frozen answers](../results/stage3/baseline.json) · [Final answers](../results/stage3/answers.json) · [Positive evidence](../results/stage3/matches.jpg) · [Rejected frames](../results/stage3/rejections.jpg)

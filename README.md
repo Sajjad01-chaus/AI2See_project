@@ -4,6 +4,10 @@ I built a Python command-line tool that searches silent videos using natural lan
 
 ## Stage 3 · Negative queries
 
+**Final revision.** I added [local object and color verification](docs/stage3-transfer.md). I kept the 20 supplied answers unchanged and improved rejection on 12 development negatives from 4 to 12. On 32 additional prompts the first reserved run rejected 6 of 16 negatives. After a color correction I rejected 8 of 16. I describe the other misses and the cost in my report.
+
+I use the default commands below with a fresh index. My index contains compressed frame previews, so I keep it private alongside the footage. Search downloads the pinned 51 MB [YOLO-World v2 small ONNX export](https://huggingface.co/Instemic/yolo-world-onnx/tree/7e1d02c9467c32b141df81890737490764776785) on first use of the object check. I use the existing CLIP text encoder and ONNX Runtime on CPU. I add `--first-pass` to reproduce my earlier Stage 3 rule. Older indexes without previews use that rule automatically.
+
 I rejected four wrong matches, recovered the sign and the exchange, and kept all 13 earlier answers unchanged. These are my judgments on the supplied footage. On eight additional prompts I reserved for the final check, I got seven right. I rejected a real handbag described as a “tan purse.”
 
 [My calibration and all 20 comparisons](docs/stage3.md) · [Frozen baseline](results/stage3/baseline.json) · [Final answers](results/stage3/answers.json) · [Matches](results/stage3/matches.jpg) · [Rejections](results/stage3/rejections.jpg) · [Agent log](AGENT_LOG.md) · [Changelog](CHANGELOG.md)

@@ -28,6 +28,8 @@ I asked Codex to check alternate wording and unrelated videos before I locked th
 
 # How I used Codex in Stage 3
 
+**Follow-up.** I asked Codex to challenge the rejection rule on new wording and footage and commit the changes separately. I used paired requests to check false matches and reviewed the red-car failure through the detector boxes. I kept the first reserved results in Git and reported the later color correction separately in [my transfer report](docs/stage3-transfer.md).
+
 **Instruction.** I asked Codex to complete Stage 3 from the unlocked packet after I submitted Stage 2. Codex saved the earlier predictions, proposed and implemented the checks, inspected the frames and ran the comparisons.
 
 **Check.** I used the saved first pass to investigate Q17. A crop from the gym won even though the context scores were nearly tied. I had Codex test the correction on synthetic examples, compare the selected frames with sequential decoding and replay the results from clean source archives.
