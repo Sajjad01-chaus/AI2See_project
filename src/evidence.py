@@ -89,13 +89,12 @@ class EvidenceSearch:
             lift = fine - np.median(fine)
             weak = weak and lift.max() < 0.015
             # Reconsider a different clip only if scene and close-up independently favor it.
-            target = self.index.frames[anchors[int(fine.argmax())]].video_id
-            if (
-                self.index.frames[int(context.argmax())].video_id == target
-                and self.index.frames[int(scores.argmax())].video_id != target
-            ):
-                in_target = np.array([self.index.frames[i].video_id == target for i in anchors])
-                scores[anchors] += in_target * np.clip(lift, 0, 0.04)
+            incumbent = int(np.searchsorted(self.starts, scores.argmax(), side="right")) - 1
+            target = int(locations.argmax())
+            advantage = float(locations[target] - locations[incumbent])
+            anchor_clips = np.searchsorted(self.starts, anchors, side="right") - 1
+            if advantage > 0 and anchor_clips[fine.argmax()] == target:
+                scores[anchors] += (anchor_clips == target) * np.clip(lift, 0, min(0.04, advantage))
         return float(gap.min()), bool(weak)
 
     def decide(self, text: str) -> Decision:

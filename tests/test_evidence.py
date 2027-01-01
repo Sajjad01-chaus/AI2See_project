@@ -5,6 +5,7 @@ import numpy as np
 import pytest
 
 from src.colors import HUES
+from src.details import VIEWS
 from src.encoder import Matrix
 from src.evidence import EvidenceSearch, parts
 from src.index import Index
@@ -60,3 +61,15 @@ def test_scope_of_decomposition() -> None:
     assert parts("the truck parked next to a wall in the yard") == ("the truck", "the yard")
     assert parts("a child on a swing after lunch") is None
     assert parts("an apple or pear on the ground") is None
+
+
+@pytest.mark.parametrize(("advantage", "winner"), [(0.001, "A"), (0.03, "B")])
+def test_near_tie_in_context_cannot_overturn_better_frame(advantage: float, winner: str) -> None:
+    ix = example()
+    ix.vectors[:, :3] = [[0.3, 0.3, 0.35], [0.3, 0.3 + advantage, 0.30]]
+    ix.fine = np.zeros((2, VIEWS, 512), dtype=np.float32)
+    ix.fine[1, 0, 0] = 0.4
+    search = Search(ix, Words())
+    assert search.best("a boat on the lake").frame.video_id == "A"
+    match = EvidenceSearch(search).decide("a boat on the lake")
+    assert match.candidate.frame.video_id == winner
