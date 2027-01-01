@@ -1,5 +1,17 @@
 # Find the moment
 
+## Stage 4 · Final submission
+
+[My short report](docs/stage4.md) · [All 24 answers](results/stage4/answers.json) · [Sequence checks](results/stage4/sequence.jpg) · [Uncached measurements](results/stage4/uncached.json) · [Cached measurements](results/stage4/cached.json) · [AI log](AGENT_LOG.md)
+
+I use Python 3.12 on CPU. I keep the MP4s and the index containing previews private. I replace `videos` with the input directory and `queries.json` with any compatible query array, including [the complete public list](results/stage4/all_public.json). First use requires network access for the pinned weights. I can reuse the local model cache offline.
+
+```sh
+python -m pip install -r requirements.txt
+python main.py index --videos videos --out index
+python main.py search --index index --queries queries.json --out answers.json
+```
+
 I built a Python command-line tool that searches silent videos using natural language. I index the clips once, then search the saved frame embeddings for the strongest match across the whole collection.
 
 ## Stage 3 · Negative queries

@@ -14,6 +14,10 @@ I also had Codex rerun the two commands from a clean Git archive with the weight
 
 I kept full-frame CLIP at 2 FPS. At the same 4 FPS sampling rate, SigLIP 2 took about ten times as long to index and still retrieved a cyclist for the pedestrian query. I kept the original scoring path behind `--raw` so I can reproduce that kind of failure. I documented the [shorter bench query that still fails](docs/stage1.md) alongside the improvements.
 
+# How I used Codex in Stage 4
+
+I asked Codex to implement and verify the final checkpoint. Codex ran the locked revision, inspected adjacent frames, edited the ranker and measured both cache settings. I kept the inference cache after all 24 records matched and limited the spatial check after it changed the standing query. I used synthetic ordering and eviction tests alongside the [measured runs](docs/stage4.md). I have no private evaluation labels.
+
 # How I used Codex in Stage 2
 
 **Instruction.** I asked Codex to preserve my Stage 1 baseline, search all four videos and check whether occlusion or a mannequin-like pose could mislead the ranking.

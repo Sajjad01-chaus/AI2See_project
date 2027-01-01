@@ -1,5 +1,9 @@
 # Changelog
 
+## Stage 4 — Repeated search
+
+I froze the original 24 results in `a387a52`, separated the timing cue from the target in `1ec5b22`, added bounded inference caches in `5d217be` and recorded the two runs and visual evidence in `ac64d13`. I kept all earlier snapshots intact.
+
 ## Stage 1 — Find the moment
 
 I grouped my first local checkpoint into focused commits before publishing so the baseline and the changes can be reviewed separately.
