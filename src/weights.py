@@ -46,6 +46,16 @@ def pose_asset() -> Path:
     return _download("pose", "yolov8n-pose.onnx", 13514518, POSE_REPO, POSE_REVISION)
 
 
+def world_asset() -> Path:
+    return _download(
+        "world",
+        "yolov8s-worldv2.onnx",
+        51142204,
+        "Instemic/yolo-world-onnx",
+        "7e1d02c9467c32b141df81890737490764776785",
+    )
+
+
 def asset(name: str, filename: str, size: int) -> Path:
     model = MODELS[name]
     return _download(name, filename, size, model.repo, model.revision)
