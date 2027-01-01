@@ -86,3 +86,22 @@ def test_local_detail_overcomes_distracting_scene() -> None:
     db.validate()
     assert Search(db, ObjectText(), local_weight=0).best("small bag").frame == frames[0]
     assert Search(db, ObjectText()).best("small bag").frame == frames[1]
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("An adult in red stands near a gate", Intent("stand", "red")),
+        ("The visitor stood up from a stool", Intent("rise", None)),
+        ("A worker in white stretches out her right arm", Intent("reach", "white")),
+        ("A shopper with both hands extended", Intent("reach", None)),
+        ("Someone stoops to pick up keys", Intent("bend", None)),
+        ("An upright piano", None),
+        ("A sign stands near the entrance", None),
+        ("A statue standing in a garden", None),
+        ("The worker is not reaching for a tool", None),
+        ("The river stretches across a valley", None),
+    ],
+)
+def test_action_paraphrases(text: str, expected: Intent | None) -> None:
+    assert intent(text) == expected

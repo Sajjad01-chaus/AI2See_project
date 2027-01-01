@@ -8,12 +8,17 @@ import numpy as np
 from .encoder import Matrix
 from .video import Frame
 
+LIMB = r"(?:(?:a|an|the|one|his|her|their|both)\s+)?(?:(?:left|right)\s+)?(?:hands?|arms?)"
 ACTION_WORDS = {
-    "rise": r"\b(?:get(?:s|ting)?|stand(?:s|ing)?) up\b|\bris(?:e|es|ing)\b",
-    "bend": r"\b(?:bend(?:s|ing)?|bent|lean(?:s|ing)?) (?:over|down|forward)\b",
-    "reach": r"\breach(?:es|ing|ed)?\b",
-    "stand": r"\bstanding\b",
+    "rise": r"\b(?:(?:get(?:s|ting)?|got|stand(?:s|ing)?|stood) up|ris(?:e|es|ing)|rose from)\b",
+    "bend": r"\b(?:(?:bend(?:s|ing)?|bent|lean(?:s|ing|ed)?) (?:over|down|forward)|stoop(?:s|ing|ed)?)\b",
+    "reach": rf"\b(?:reach(?:es|ing|ed)?|(?:extend(?:s|ing|ed)?|stretch(?:es|ing|ed)?) (?:out )?{LIMB}|{LIMB} (?:outstretched|extended))\b",
+    "stand": r"\b(?:standing|stands|stood|stand still|upright)\b",
 }
+HUMAN = re.compile(
+    r"\b(?:person|people|somebody|someone|individual|pedestrian|man|men|woman|women|"
+    r"child|children|boy|girl|worker|adult|customer|visitor|player|shopper|figure|he|she|they)\b"
+)
 COLORS = ("red", "green", "blue", "black", "white")
 VISIBLE = 0.25
 
@@ -25,12 +30,15 @@ class Intent:
 
 
 def intent(text: str) -> Intent | None:
-    if re.search(r"\b(?:mannequins?|dummies|dummy|statues?)\b", text, re.IGNORECASE):
+    text = " ".join(text.lower().split())
+    if re.search(r"\b(?:mannequins?|dummies|dummy|statues?|not|never|without)\b", text):
         return None
     for name, pattern in ACTION_WORDS.items():
-        verb = re.search(pattern, text.lower())
+        verb = re.search(pattern, text)
         if verb:
-            color = re.search(r"\b(" + "|".join(COLORS) + r")\b", text[: verb.start()].lower())
+            if not HUMAN.search(text) and not re.search(rf"\b{LIMB}\b", text):
+                return None
+            color = re.search(r"\b(" + "|".join(COLORS) + r")\b", text[: verb.start()])
             return Intent(name, color[1] if color else None)
     return None
 
