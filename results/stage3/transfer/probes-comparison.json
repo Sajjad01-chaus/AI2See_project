@@ -1,0 +1,245 @@
+[
+  {
+    "id": "P1",
+    "before": {
+      "id": "P1",
+      "status": "FOUND",
+      "video_id": "V2",
+      "time_s": 19.5,
+      "score": 0.300271
+    },
+    "after": {
+      "id": "P1",
+      "status": "FOUND",
+      "video_id": "V2",
+      "time_s": 19.5,
+      "score": 0.300271
+    },
+    "reason": "supported"
+  },
+  {
+    "id": "P2",
+    "before": {
+      "id": "P2",
+      "status": "FOUND",
+      "video_id": "V2",
+      "time_s": 35.5,
+      "score": 0.279703
+    },
+    "after": {
+      "id": "P2",
+      "status": "FOUND",
+      "video_id": "V2",
+      "time_s": 35.5,
+      "score": 0.279703
+    },
+    "reason": "supported"
+  },
+  {
+    "id": "P3",
+    "before": {
+      "id": "P3",
+      "status": "FOUND",
+      "video_id": "V1",
+      "time_s": 3.5,
+      "score": 0.25016
+    },
+    "after": {
+      "id": "P3",
+      "status": "FOUND",
+      "video_id": "V1",
+      "time_s": 3.5,
+      "score": 0.25016
+    },
+    "reason": "supported"
+  },
+  {
+    "id": "P4",
+    "before": {
+      "id": "P4",
+      "status": "FOUND",
+      "video_id": "V3",
+      "time_s": 40.0,
+      "score": 0.315724
+    },
+    "after": {
+      "id": "P4",
+      "status": "FOUND",
+      "video_id": "V3",
+      "time_s": 40.0,
+      "score": 0.315724
+    },
+    "reason": "supported"
+  },
+  {
+    "id": "P5",
+    "before": {
+      "id": "P5",
+      "status": "FOUND",
+      "video_id": "V2",
+      "time_s": 19.0,
+      "score": 0.293424
+    },
+    "after": {
+      "id": "P5",
+      "status": "NOT_FOUND"
+    },
+    "reason": "missing_color"
+  },
+  {
+    "id": "P6",
+    "before": {
+      "id": "P6",
+      "status": "NOT_FOUND"
+    },
+    "after": {
+      "id": "P6",
+      "status": "NOT_FOUND"
+    },
+    "reason": "incompatible_subject_and_place"
+  },
+  {
+    "id": "P7",
+    "before": {
+      "id": "P7",
+      "status": "NOT_FOUND"
+    },
+    "after": {
+      "id": "P7",
+      "status": "NOT_FOUND"
+    },
+    "reason": "incompatible_subject_and_place"
+  },
+  {
+    "id": "P8",
+    "before": {
+      "id": "P8",
+      "status": "FOUND",
+      "video_id": "V4",
+      "time_s": 50.0,
+      "score": 0.276361
+    },
+    "after": {
+      "id": "P8",
+      "status": "NOT_FOUND"
+    },
+    "reason": "weak_object"
+  },
+  {
+    "id": "R1",
+    "before": {
+      "id": "R1",
+      "status": "NOT_FOUND"
+    },
+    "after": {
+      "id": "R1",
+      "status": "FOUND",
+      "video_id": "V1",
+      "time_s": 8.0,
+      "score": 0.226245
+    },
+    "reason": "supported"
+  },
+  {
+    "id": "R2",
+    "before": {
+      "id": "R2",
+      "status": "FOUND",
+      "video_id": "V1",
+      "time_s": 10.0,
+      "score": 0.250774
+    },
+    "after": {
+      "id": "R2",
+      "status": "FOUND",
+      "video_id": "V1",
+      "time_s": 10.0,
+      "score": 0.250774
+    },
+    "reason": "supported"
+  },
+  {
+    "id": "R3",
+    "before": {
+      "id": "R3",
+      "status": "FOUND",
+      "video_id": "V4",
+      "time_s": 51.5,
+      "score": 0.271173
+    },
+    "after": {
+      "id": "R3",
+      "status": "FOUND",
+      "video_id": "V4",
+      "time_s": 51.5,
+      "score": 0.271173
+    },
+    "reason": "supported"
+  },
+  {
+    "id": "R4",
+    "before": {
+      "id": "R4",
+      "status": "FOUND",
+      "video_id": "V3",
+      "time_s": 40.0,
+      "score": 0.281014
+    },
+    "after": {
+      "id": "R4",
+      "status": "FOUND",
+      "video_id": "V3",
+      "time_s": 40.0,
+      "score": 0.281014
+    },
+    "reason": "supported"
+  },
+  {
+    "id": "R5",
+    "before": {
+      "id": "R5",
+      "status": "NOT_FOUND"
+    },
+    "after": {
+      "id": "R5",
+      "status": "NOT_FOUND"
+    },
+    "reason": "incompatible_subject_and_place"
+  },
+  {
+    "id": "R6",
+    "before": {
+      "id": "R6",
+      "status": "NOT_FOUND"
+    },
+    "after": {
+      "id": "R6",
+      "status": "NOT_FOUND"
+    },
+    "reason": "missing_vivid_color"
+  },
+  {
+    "id": "R7",
+    "before": {
+      "id": "R7",
+      "status": "NOT_FOUND"
+    },
+    "after": {
+      "id": "R7",
+      "status": "NOT_FOUND"
+    },
+    "reason": "incompatible_subject_and_place"
+  },
+  {
+    "id": "R8",
+    "before": {
+      "id": "R8",
+      "status": "NOT_FOUND"
+    },
+    "after": {
+      "id": "R8",
+      "status": "NOT_FOUND"
+    },
+    "reason": "weak_object"
+  }
+]
