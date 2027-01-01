@@ -1,4 +1,5 @@
 from collections.abc import Sequence
+from functools import lru_cache
 from typing import Protocol
 
 import numpy as np
@@ -18,6 +19,22 @@ class Images(Protocol):
 
 class Text(Protocol):
     def encode(self, texts: Sequence[str]) -> Matrix: ...
+
+
+class CachedText:
+    """Reuse single-prompt inference within one search process."""
+
+    def __init__(self, encoder: Text, capacity: int = 256):
+        self.encoder = encoder
+        self.single = lru_cache(maxsize=capacity)(self._single)
+
+    def _single(self, prompt: str) -> Matrix:
+        return self.encoder.encode([prompt])
+
+    def encode(self, texts: Sequence[str]) -> Matrix:
+        if len(texts) == 1:
+            return self.single(texts[0]).copy()
+        return self.encoder.encode(texts)
 
 
 def unit(data: Matrix) -> Matrix:

@@ -2,6 +2,7 @@
 
 import re
 from dataclasses import dataclass, replace
+from functools import lru_cache
 
 import numpy as np
 
@@ -78,12 +79,18 @@ def request(prompt: str) -> ObjectRequest | None:
 
 
 class GroundedSearch:
-    def __init__(self, base: EvidenceSearch, detector: Detector):
+    def __init__(self, base: EvidenceSearch, detector: Detector, capacity: int = 128):
         self.base = base
         self.detector = detector
         self.index = base.index
         self.starts = base.starts
         self.ends = self.starts[1:] + [len(self.index.frames)]
+        self.locate = lru_cache(maxsize=capacity)(self._locate)
+
+    def _locate(self, row: int, phrase: str) -> Region:
+        if self.index.thumbnails is None:
+            raise ValueError("Missing previews")
+        return self.detector.locate(unpack(self.index.thumbnails[row]), phrase)
 
     def relative(self, prompt: str, original: Decision) -> Decision:
         if intent(prompt) is not None:
@@ -106,11 +113,10 @@ class GroundedSearch:
             and poses[i][:, 4].max() >= 0.4
         ]
         for i in candidates[:3]:
-            image = unpack(previews[i])
-            anchor = self.detector.locate(image, landmark)
+            anchor = self.locate(i, landmark)
             if anchor.confidence < 0.05:
                 continue
-            person = self.detector.locate(image, "person")
+            person = self.locate(i, "person")
             left, top, right, bottom = person.box
             x1, y1, x2, y2 = anchor.box
             if (
@@ -125,15 +131,15 @@ class GroundedSearch:
     def inspect(self, row: int, obj: ObjectRequest) -> tuple[Region, bool]:
         if self.index.thumbnails is None:
             raise ValueError("Rebuild the index for object verification")
-        image = unpack(self.index.thumbnails[row])
-        region = self.detector.locate(image, obj.name)
+        region = self.locate(row, obj.name)
         if obj.color is None:
             return region, True
+        image = unpack(self.index.thumbnails[row])
         if color_supported(image, obj.color, region):
             return region, True
         # A second instance may match the color better than the top category box.
         if region.confidence >= 0.10:
-            specific = self.detector.locate(image, f"{obj.color} {obj.name}")
+            specific = self.locate(row, f"{obj.color} {obj.name}")
             if specific.confidence >= 0.10 and color_supported(image, obj.color, specific):
                 return specific, True
         # A description of someone on a seat can refer to a different seat in the view.

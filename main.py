@@ -12,7 +12,7 @@ from onnxruntime.capi.onnxruntime_pybind11_state import (
 )
 
 from src.common import log, queries, write_json
-from src.encoder import TextEncoder, VisionEncoder
+from src.encoder import CachedText, TextEncoder, VisionEncoder
 from src.evidence import EvidenceSearch
 from src.grounding import GroundedSearch
 from src.index import Index, build
@@ -82,7 +82,7 @@ def run(args: argparse.Namespace) -> None:
         return
     items = queries(args.queries)
     ix = Index.load(args.index)
-    search = Search(ix, TextEncoder(ix.model), args.raw)
+    search = Search(ix, CachedText(TextEncoder(ix.model)), args.raw)
     verifier: EvidenceSearch | GroundedSearch | None = None
     if not args.raw and not args.rank_only:
         verifier = EvidenceSearch(search)

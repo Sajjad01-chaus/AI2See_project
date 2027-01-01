@@ -1,10 +1,24 @@
+from unittest.mock import Mock
+
 import numpy as np
 import pytest
 
+from src.encoder import CachedText
 from src.index import Index
 from src.retrieval import Search
 from src.video import Frame
 from tests.test_search import ToyText
+
+
+def test_cached_vectors_are_isolated_and_evicted() -> None:
+    encoder = Mock(wraps=ToyText())
+    text = CachedText(encoder, 1)
+    text.encode(["red"])[:] = 0
+    assert text.encode(["red"])[0, 2] == 1
+    assert encoder.encode.call_count == 1
+    text.encode(["green"])
+    text.encode(["red"])
+    assert encoder.encode.call_count == 3
 
 
 @pytest.mark.parametrize(
