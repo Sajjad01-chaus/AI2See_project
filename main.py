@@ -27,6 +27,9 @@ def parser() -> argparse.ArgumentParser:
     create.add_argument("--videos", type=Path, required=True)
     create.add_argument("--out", type=Path, required=True)
     create.add_argument("--fps", type=float, default=2.0)
+    create.add_argument(
+        "--global-only", action="store_true", help="Build the original single-view index"
+    )
     create.add_argument("--model", choices=MODELS, default="clip")
     create.add_argument(
         "--center-crop", action="store_true", help="Compare CLIP with a square center crop"
@@ -46,7 +49,13 @@ def parser() -> argparse.ArgumentParser:
 def run(args: argparse.Namespace) -> None:
     if args.command == "index":
         start = perf_counter()
-        ix = build(args.videos, args.model, args.fps, VisionEncoder(args.model, args.center_crop))
+        ix = build(
+            args.videos,
+            args.model,
+            args.fps,
+            VisionEncoder(args.model, args.center_crop),
+            regions=not args.global_only,
+        )
         ix.center_crop = args.center_crop
         size = ix.save(args.out)
         log(
