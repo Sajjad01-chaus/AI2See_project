@@ -13,3 +13,11 @@ I also had Codex rerun the two commands from a clean Git archive with the weight
 ## What I decided
 
 I kept full-frame CLIP at 2 FPS. At the same 4 FPS sampling rate, SigLIP 2 took about ten times as long to index and still retrieved a cyclist for the pedestrian query. I kept the original scoring path behind `--raw` so I can reproduce that kind of failure. I documented the [shorter bench query that still fails](docs/stage1.md) alongside the improvements.
+
+# How I used Codex in Stage 2
+
+**Instruction.** I asked Codex to preserve my Stage 1 baseline, search all four videos and check whether occlusion or a mannequin-like pose could mislead the ranking.
+
+**Check.** I had Codex compare the selected frames with the original footage, inspect the strongest tile for the backpack and rerun search with joint confidences removed. I found the bag in the final frame but outside the winning tile. With no wrist evidence, I lost the bend and the reach. An immobile synthetic figure received no motion bonus. I have no confirmed mannequin example in the footage.
+
+**Decision.** I kept both full-frame and tile evidence. I required visible joints for the action bonus and kept the visual score available when pose evidence is missing. I documented where that fallback fails. I used Codex to rerun both evaluator commands from a clean archive and compare the answers. All 13 matched.
