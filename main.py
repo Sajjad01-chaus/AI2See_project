@@ -13,6 +13,7 @@ from onnxruntime.capi.onnxruntime_pybind11_state import (
 
 from src.common import log, queries, write_json
 from src.encoder import TextEncoder, VisionEncoder
+from src.evidence import EvidenceSearch
 from src.index import Index, build
 from src.pose import PoseDetector
 from src.retrieval import Search
@@ -41,7 +42,9 @@ def parser() -> argparse.ArgumentParser:
     search.add_argument("--index", type=Path, required=True)
     search.add_argument("--queries", type=Path, required=True)
     search.add_argument("--out", type=Path, required=True)
-    search.add_argument(
+    modes = search.add_mutually_exclusive_group()
+    modes.add_argument("--rank-only", action="store_true", help="Reproduce the Stage 2 ranker")
+    modes.add_argument(
         "--raw",
         action="store_true",
         help="Use the original text without temporal scoring or cleanup",
@@ -77,12 +80,25 @@ def run(args: argparse.Namespace) -> None:
     items = queries(args.queries)
     ix = Index.load(args.index)
     search = Search(ix, TextEncoder(ix.model), args.raw)
+    verifier = None if args.raw or args.rank_only else EvidenceSearch(search)
     answers = []
     for q in items:
         start = perf_counter()
-        match = search.best(q["text"])
-        answers.append(match.answer(q["id"]))
-        log("retrieved", id=q["id"], ms=round(1000 * (perf_counter() - start), 3))
+        if verifier is None:
+            answer = search.best(q["text"]).answer(q["id"])
+            reason = "rank_only"
+        else:
+            decision = verifier.decide(q["text"])
+            answer = decision.answer(q["id"])
+            reason = decision.reason
+        answers.append(answer)
+        log(
+            "retrieved",
+            id=q["id"],
+            status=answer["status"],
+            reason=reason,
+            ms=round(1000 * (perf_counter() - start), 3),
+        )
     write_json(args.out, answers)
 
 

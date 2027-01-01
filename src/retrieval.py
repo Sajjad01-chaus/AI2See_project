@@ -79,6 +79,9 @@ class Search:
     def cosine(self, text: str) -> Matrix:
         multi_view = not self.raw and self.index.regions is not None and self.local_weight != 0
         vector = self.encoder.encode([scene_prompt(text) if multi_view else text])[0]
+        return self.similarity(vector)
+
+    def similarity(self, vector: Matrix) -> Matrix:
         full = np.asarray(self.index.vectors @ vector, dtype=np.float32)
         if self.raw or self.index.regions is None or self.local_weight == 0:
             return full
