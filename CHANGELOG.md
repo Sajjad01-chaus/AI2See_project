@@ -22,3 +22,14 @@ I grouped my first local checkpoint into focused commits before publishing so th
 | [6b9b951](https://github.com/Sajjad01-chaus/AI2See_project/commit/6b9b951) | I compared the two rankings, checked the selected frames against sequential decoding and measured the effects of missing keypoints. |
 
 I kept the [exact Stage 1 snapshot](https://github.com/Sajjad01-chaus/AI2See_project/tree/e9439781b2102098f28a5b71bf6e0eafa37814e7) available. I recorded my [Stage 2 review, costs and reproduction steps](docs/stage2.md).
+
+### Stage 2 follow-up
+
+| Commit | What I changed and why |
+|---|---|
+| [31ce80c](https://github.com/Sajjad01-chaus/AI2See_project/commit/31ce80c) | I recorded the wording failures and reserved a second set of 13 prompts. |
+| [ab26573](https://github.com/Sajjad01-chaus/AI2See_project/commit/ab26573) | I recovered two missed action phrases and tested nonhuman uses of the same words. |
+| [e4be09d](https://github.com/Sajjad01-chaus/AI2See_project/commit/e4be09d) | I added object phrase scoring on sparse fine crops and kept older indexes readable. |
+| [23d01d6](https://github.com/Sajjad01-chaus/AI2See_project/commit/23d01d6) | I saved the new evidence, benchmark results and comparisons on alternate wording and unrelated clips. |
+
+I recorded the effect of adding four distractor videos in my [transfer report](docs/transfer.md).

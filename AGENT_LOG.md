@@ -21,3 +21,7 @@ I kept full-frame CLIP at 2 FPS. At the same 4 FPS sampling rate, SigLIP 2 took 
 **Check.** I had Codex compare the selected frames with the original footage, inspect the strongest tile for the backpack and rerun search with joint confidences removed. I found the bag in the final frame but outside the winning tile. With no wrist evidence, I lost the bend and the reach. An immobile synthetic figure received no motion bonus. I have no confirmed mannequin example in the footage.
 
 **Decision.** I kept both full-frame and tile evidence. I required visible joints for the action bonus and kept the visual score available when pose evidence is missing. I documented where that fallback fails. I used Codex to rerun both evaluator commands from a clean archive and compare the answers. All 13 matched.
+
+## Stage 2 follow-up
+
+I asked Codex to check alternate wording and unrelated videos before I locked the snapshot. I kept a second set of prompts aside, committed the ranker and then examined the results. The reach and standing paraphrases improved, but the pink seating and snack paraphrases still missed. I left those queries in the [transfer report](docs/transfer.md) and kept the scoring rules fixed during evaluation. I checked the fine crops and used the actual model-selected views for three of the four small-object examples.

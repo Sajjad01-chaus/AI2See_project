@@ -21,9 +21,9 @@ I saved [my prediction before implementation](https://github.com/Sajjad01-chaus/
 | Q03 | V2 35.5 s | V2 35.5 s | Same rider between cars. |
 | Q04 | V1 5 s | V1 5 s | Same seated person by the window. |
 | Q05 | V2 54.5 s | V2 52 s | I see the pedestrian farther right in the same leftward walk, after the vehicles pass. |
-| Q06 | V3 54.5 s | V1 18.5 s | I can see the patterned bag on the right bench. |
+| Q06 | V3 54.5 s | V1 20 s | I can see the patterned bag on the right bench and in the winning fine crop. |
 | Q07 | V2 12.5 s | V2 12 s | The hydrant is at the far left. A parked car hides its base in both frames. |
-| Q08 | V3 5.5 s | V3 6 s | I see the silver dispensers on the table in both. |
+| Q08 | V3 5.5 s | V3 10 s | I see the silver dispensers on the table in both. |
 | Q09 | V4 55.5 s | V4 0 s | I see the snacks in both, with a clear view at the start. |
 | Q10 | V3 0 s | V3 5.5 s | The red top is left of the chairs in both. The first looks mid-step. I prefer the clearer standing pose. |
 | Q11 | V4 53 s | V4 34.5 s | I see the bend over the floor bag. The bag and bystander partly obscure the shoes. Hair detail is weak. |
@@ -46,7 +46,13 @@ For Q06 I measured the best score per clip at each step.
 | Best tile | **0.27198** | 0.23823 | 0.24895 | 0.23919 |
 | Equal mix at each timestamp | **0.23304** | 0.21790 | 0.22668 | 0.22557 |
 
-My ranking prediction held. My explanation was incomplete. At 18.5 s the strongest tile was bottom center (0.26451), outside the backpack on the right. The upper-right tile scored 0.20905. The bench may be driving the win. I would test on other rooms with similar benches and different bags before trusting object localization. I made the close-ups by cropping the selected frames for review after search. They never enter the index or scoring path.
+My ranking prediction held. My explanation was incomplete. In my [first Stage 2 version](https://github.com/Sajjad01-chaus/AI2See_project/tree/fb85a11), at 18.5 s the strongest tile was bottom center (0.26451), outside the backpack on the right. The upper-right tile scored 0.20905. The bench may have driven that win. A shorter request for a camo backpack returned the gym.
+
+I tried tighter grids on the first sample in each ten-second interval. On the object phrase “a camo backpack” the best 6 × 4 crop landed in V3. A 9 × 5 grid gave V1 the highest score and placed the bag inside its best crop. I kept the latter grid, transposing it for portrait frames. On these four videos that adds 1,080 image embeddings at 24 timestamps.
+
+For a short object description followed by a location, I encode the subject separately. I keep the complete visual query for the original ranking. I skip the extra step for human subjects, recognized actions, place prompts and temporal clauses. At each fine timestamp I take the largest crop cosine for the subject. I subtract the median of those peaks across the collection, halve the positive excess and cap the bonus at 0.04. I add it only at the sampled frame. A brief appearance between samples can still be missed. I chose the weight and cap as heuristics.
+
+For Q06 my new answer is V1 at 20 s. Fine crop 16 contains the bag and adds 0.0153. Q08 and Q09 also have visible objects in the winning crops. I show these three model-selected crops and one manually enlarged hydrant in the detail sheet. I have no object bounding boxes or proof that the model used every attribute. My [wording and transfer checks](transfer.md) cover the remaining failures.
 
 ## How I ranked actions
 
@@ -75,22 +81,24 @@ I tested a stationary synthetic pose in [my regression tests](../tests/test_acti
 
 ## Cost and reproducibility
 
-I measured all runs on the same CPU at 2 FPS. I timed index construction including model initialization and saving. I repeated each of the 13 queries ten times after warm-up with the index and text model loaded. My [side-by-side measurements](../results/stage2/benchmarks.json) use one benchmark invocation for all three indexes. I report the original frozen timing separately above.
+I measured all runs on the same CPU at 2 FPS. I timed index construction including model initialization and saving. I repeated each of the 13 queries ten times after warm-up with the index and text model loaded. My [side-by-side measurements](../results/stage2/benchmarks.json) use one benchmark invocation for all four indexes. I report the original frozen timing separately above.
 
 | Index | Build time | Bytes on disk | Warm median | Warm p95 |
 |---|---:|---:|---:|---:|
-| Full frame | 37.056 s | 1,082,408 | 5.988 ms | 14.383 ms |
-| Full frame and tiles | 140.938 s | 6,980,894 | 5.805 ms | 13.945 ms |
-| Full frame, tiles and poses | 212.889 s | 8,044,344 | 5.751 ms | 13.341 ms |
+| Full frame | 37.056 s | 1,082,408 | 5.496 ms | 12.048 ms |
+| Full frame and tiles | 140.938 s | 6,980,894 | 6.022 ms | 13.883 ms |
+| Full frame, tiles and poses | 212.889 s | 8,044,344 | 6.021 ms | 13.116 ms |
+| With sparse fine crops | 224.350 s | 10,256,560 | 6.772 ms | 13.586 ms |
 
-I paid about 5.7× the build time and 7.4× the disk space. I would treat the small warm latency differences as run variation. I verified identical full-frame vectors across runs and identical tile vectors with and without pose. From a clean archive of [9138a99](https://github.com/Sajjad01-chaus/AI2See_project/commit/9138a99), I rebuilt the index in 190.367 s and reproduced all 13 answers exactly. I also compared all 26 selections (23 distinct frames) with sequential decoding pixel for pixel.
+I paid about 6.1× the original build time and 9.5× the disk space. I ran the builds at different times and another local evaluation overlapped part of my last build, so I would avoid reading the difference between single runs as the exact cost of one feature. I verified identical full-frame vectors, coarse tiles and pose rows before and after adding fine crops. I compared all 26 final and frozen selections (22 distinct frames) with sequential decoding pixel for pixel.
 
 I used the [README commands](../README.md) for the default index. To reproduce the other measurements I ran the following with all four clips in the same external directory. In the replay each triple is video ID, seconds and score. The global variant reproduces the frozen answers. The tile and combined variants include the place prompt. I used `--raw` only as a separate whole-query diagnostic.
 
 ```sh
 python main.py index --videos videos --out index-global --global-only
-python main.py index --videos videos --out index-tiles --no-pose
-python -m src.benchmark --index index-global index-tiles index --queries results/stage2/queries.json --out timings.json
+python main.py index --videos videos --out index-tiles --no-pose --no-details
+python main.py index --videos videos --out index-pose --no-details
+python -m src.benchmark --index index-global index-tiles index-pose index --queries results/stage2/queries.json --out timings.json
 python -m src.ablate --index index --queries results/stage2/queries.json --out replay.json
 python -m src.compare --videos videos --index index --queries results/stage2/queries.json --baseline results/stage2/baseline.json --answers answers.json --out review --groups 5 4 4 --verify
 ```

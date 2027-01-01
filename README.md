@@ -8,6 +8,8 @@ I searched four clips together. My frozen baseline picked a seated person at 1 s
 
 [My experiment and limitations](docs/stage2.md) · [Frozen answers](results/stage2/baseline.json) · [New answers](results/stage2/answers.json) · [Agent log](AGENT_LOG.md) · [Changelog](CHANGELOG.md)
 
+I also [tested different wording and unrelated footage](docs/transfer.md). On 13 reserved paraphrases I judged 11 matches plausible, up from nine. Pink seating and orange snacks still failed with alternate wording.
+
 | Rank-one comparisons | Enlarged evidence |
 |---|---|
 | [Q01–Q05 · Earlier questions](results/stage2/comparison-1.jpg) | [Original Stage 1 sheet](results/stage1/contact-sheet.jpg) |
@@ -28,7 +30,7 @@ I use each MP4 filename without its extension as the video ID. The query file is
 
 On first use, the two commands download about 156 MB of pinned CLIP weights and tokenizer data plus 13.5 MB for the pose model from Hugging Face. I cache those files in `.models/`. I use `VIDEO_MODEL_CACHE` to share a cache across working directories. Once the assets are cached, both commands run offline. I keep all video processing local.
 
-I sample at 2 FPS and save CLIP embeddings for the full frame and six overlapping tiles, plus pose detections. At search time I average the full-frame and best tile similarities. I use additional pose evidence for recognized actions and a separate timing rule for before/after requests. The score is a ranking value. I describe the [scoring rules, costs and occlusion tests](docs/stage2.md) in my report.
+I sample at 2 FPS and save CLIP embeddings for the full frame and six overlapping tiles, plus pose detections. At the first sample of each ten-second interval I also encode 45 smaller crops. At search time I average the full-frame and best coarse tile similarities. I use additional evidence from the fine crops for object phrases, pose evidence for recognized actions and a separate timing rule for before/after requests. The score is a ranking value. I describe the [scoring rules, costs and occlusion tests](docs/stage2.md) in my report.
 
 ## Stage 1 · Original two-clip baseline
 
