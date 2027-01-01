@@ -1,0 +1,18 @@
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src", "main.py", "tests"]
+
+[[tool.mypy.overrides]]
+module = ["onnxruntime.*", "tokenizers", "tokenizers.*"]
+ignore_missing_imports = true
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4","E7","E9","F","I","B","UP","TRY004"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
