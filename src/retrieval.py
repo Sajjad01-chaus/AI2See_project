@@ -4,6 +4,7 @@ from itertools import groupby
 
 import numpy as np
 
+from . import details
 from .actions import Posture, intent
 from .encoder import Matrix, Text
 from .index import Index
@@ -64,6 +65,11 @@ class Search:
         self.encoder = encoder
         self.raw = raw
         self.local_weight = local_weight
+        self.anchor_rows = (
+            details.anchors(index.frames)
+            if index.fine is not None and local_weight > 0 and not raw
+            else []
+        )
         self.posture = (
             Posture(index.frames, index.poses)
             if use_pose and index.poses is not None and not raw
@@ -91,6 +97,11 @@ class Search:
             action = intent(prompt)
             if action and self.posture is not None:
                 scores += 0.04 * self.posture.score(action)
+            elif action is None and self.anchor_rows and self.index.fine is not None:
+                name = details.subject(prompt)
+                if name and scene_prompt(prompt) == prompt:
+                    vector = self.encoder.encode([name])[0]
+                    scores[self.anchor_rows] += details.bonus(self.index.fine, vector)
             return scores
         target, relation, cue = parts
         if re.match(r"\d", cue):

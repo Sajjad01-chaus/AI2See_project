@@ -29,6 +29,7 @@ def parser() -> argparse.ArgumentParser:
     create.add_argument("--out", type=Path, required=True)
     create.add_argument("--fps", type=float, default=2.0)
     create.add_argument("--no-pose", action="store_true", help="Skip human pose estimation")
+    create.add_argument("--no-details", action="store_true", help="Skip sparse fine crops")
     create.add_argument(
         "--global-only", action="store_true", help="Build the original single-view index"
     )
@@ -57,6 +58,7 @@ def run(args: argparse.Namespace) -> None:
             args.fps,
             VisionEncoder(args.model, args.center_crop),
             regions=not args.global_only,
+            fine=not args.global_only and not args.no_details,
             pose=None if args.global_only or args.no_pose else PoseDetector(pose_asset()),
         )
         ix.center_crop = args.center_crop

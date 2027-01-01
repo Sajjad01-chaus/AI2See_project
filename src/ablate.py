@@ -26,10 +26,12 @@ def replay(index: Index, prompts: Path) -> list[dict[str, object]]:
     if index.regions is None or index.poses is None:
         raise ValueError("Rebuild the default multi-view pose index first")
     enc = TextEncoder(index.model)
+    coarse = replace(index, fine=None)
     variants = {
         "global": Search(index, enc, local_weight=0, use_pose=False),
-        "tiles": Search(index, enc, local_weight=1, use_pose=False),
-        "combined": Search(index, enc, use_pose=False),
+        "tiles": Search(coarse, enc, local_weight=1, use_pose=False),
+        "combined": Search(coarse, enc, use_pose=False),
+        "without_fine": Search(coarse, enc),
         "final": Search(index, enc),
         "hidden_knees_ankles": Search(hide(index, range(13, 17)), enc),
         "hidden_wrists": Search(hide(index, range(9, 11)), enc),

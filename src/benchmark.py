@@ -45,6 +45,8 @@ def measure(directory: Path, prompts: Path, repeats: int) -> dict[str, object]:
         "device": "CPUExecutionProvider",
         "center_crop": ix.center_crop,
         "tiles_per_frame": ix.regions.shape[1] if ix.regions is not None else 0,
+        "fine_frames": len(ix.fine) if ix.fine is not None else 0,
+        "fine_tiles_per_anchor": ix.fine.shape[1] if ix.fine is not None else 0,
         "pose_model": POSE_REPO + "/yolov8n-pose.onnx" if ix.poses is not None else None,
         "pose_revision": POSE_REVISION if ix.poses is not None else None,
         "fps": ix.rate,

@@ -8,6 +8,7 @@ from zipfile import BadZipFile
 
 import numpy as np
 
+from . import details
 from .common import log
 from .encoder import Images, Matrix
 from .pose import PoseDetector
@@ -25,6 +26,7 @@ class Index:
     center_crop: bool = False
     regions: Matrix | None = None
     poses: list[Matrix] | None = None
+    fine: Matrix | None = None
 
     def validate(self) -> None:
         if not math.isfinite(self.rate) or self.rate <= 0:
@@ -61,6 +63,15 @@ class Index:
                 np.linalg.norm(self.regions, axis=2), 1, atol=1e-5
             ):
                 raise ValueError("Expected normalized float32 region embeddings")
+        if self.fine is not None:
+            shape = (len(details.anchors(self.frames)), details.VIEWS, self.vectors.shape[1])
+            if (
+                self.regions is None
+                or self.fine.shape != shape
+                or self.fine.dtype != np.float32
+                or not np.allclose(np.linalg.norm(self.fine, axis=2), 1, atol=1e-5)
+            ):
+                raise ValueError("Invalid detail embeddings or anchor count")
         if self.poses is not None:
             if (
                 self.regions is None
@@ -93,6 +104,9 @@ class Index:
         if self.poses is not None:
             doc.update(version=3, pose_revision=POSE_REVISION, counts=[len(p) for p in self.poses])
             arrays["poses"] = np.concatenate(self.poses)
+        if self.fine is not None:
+            doc.update(version=4, interval=details.INTERVAL, has_pose=self.poses is not None)
+            arrays["fine"] = self.fine
         with path.with_suffix(".tmp").open("wb") as stream:
             np.savez(stream, allow_pickle=False, metadata=json.dumps(doc), **arrays)
         path.with_suffix(".tmp").replace(path)
@@ -104,10 +118,15 @@ class Index:
             with np.load(directory / "frames.npz", allow_pickle=False) as data:
                 doc = json.loads(data["metadata"].item())
                 name = doc["model"]
-                if doc["version"] not in (1, 2, 3) or doc["revision"] != MODELS[name].revision:
+                if doc["version"] not in (1, 2, 3, 4) or doc["revision"] != MODELS[name].revision:
                     raise ValueError("Index format or weight revision changed. Rebuild the index.")
                 poses = None
-                if doc["version"] == 3:
+                fine = None
+                if doc["version"] == 4:
+                    if doc["interval"] != details.INTERVAL or type(doc["has_pose"]) is not bool:
+                        raise ValueError("Invalid detail metadata")
+                    fine = data["fine"]
+                if doc["version"] == 3 or (fine is not None and doc["has_pose"]):
                     counts = doc["counts"]
                     records = data["poses"]
                     if (
@@ -126,6 +145,7 @@ class Index:
                     doc["center_crop"],
                     data["regions"] if doc["version"] >= 2 else None,
                     poses,
+                    fine,
                 )
             index.validate()
         except (KeyError, TypeError, BadZipFile, EOFError) as exc:
@@ -142,11 +162,13 @@ def build(
     *,
     regions: bool = False,
     pose: PoseDetector | None = None,
+    fine: bool = False,
 ) -> Index:
     rows: list[Frame] = []
     vectors: list[Matrix] = []
     local: list[Matrix] = []
     detections: list[Matrix] = []
+    detail_vectors: list[Matrix] = []
     for vid, path in sources(directory).items():
         start = perf_counter()
         count = len(rows)
@@ -157,7 +179,10 @@ def build(
                 local.append(encode_tiles(images, encoder, batch_size))
             if pose is not None:
                 detections.extend(pose.detect(im) for im in images)
-            rows.extend(frame for frame, _ in batch)
+            for frame, image in batch:
+                if fine and details.anchor(frame, rows[-1] if rows else None):
+                    detail_vectors.append(details.encode(image, encoder, batch_size))
+                rows.append(frame)
         log(
             "indexed", video=vid, frames=len(rows) - count, seconds=round(perf_counter() - start, 3)
         )
@@ -168,4 +193,5 @@ def build(
         np.concatenate(vectors),
         regions=np.concatenate(local) if local else None,
         poses=detections if pose is not None else None,
+        fine=np.stack(detail_vectors) if fine else None,
     )
