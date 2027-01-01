@@ -5,7 +5,7 @@ from dataclasses import dataclass, replace
 
 import numpy as np
 
-from .actions import HUMAN, airborne
+from .actions import HUMAN, airborne, intent
 from .colors import HUES
 from .encoder import Matrix
 from .evidence import PLACE, TRANSFER, Decision, EvidenceSearch
@@ -84,6 +84,43 @@ class GroundedSearch:
         self.index = base.index
         self.starts = base.starts
         self.ends = self.starts[1:] + [len(self.index.frames)]
+
+    def relative(self, prompt: str, original: Decision) -> Decision:
+        if intent(prompt) is not None:
+            return original
+        pair = re.search(
+            r"\b(?:pedestrian|person|woman|man)\b.*?\b(left|right) of (?:the |a )?(.+?)(?: on | in | at |,|$)",
+            prompt,
+        )
+        poses, previews = self.index.poses, self.index.thumbnails
+        if not pair or poses is None or previews is None or original.reason != "supported":
+            return original
+        direction, landmark = pair.groups()
+        subject = prompt[: pair.start(1)].split(",")[0]
+        ranks = self.base.search.scores(prompt) + self.base.search.cosine(subject)
+        candidates = [
+            int(i)
+            for i in np.argsort(-ranks)
+            if self.index.frames[i].video_id == original.candidate.frame.video_id
+            and len(poses[i])
+            and poses[i][:, 4].max() >= 0.4
+        ]
+        for i in candidates[:3]:
+            image = unpack(previews[i])
+            anchor = self.detector.locate(image, landmark)
+            if anchor.confidence < 0.05:
+                continue
+            person = self.detector.locate(image, "person")
+            left, top, right, bottom = person.box
+            x1, y1, x2, y2 = anchor.box
+            if (
+                person.confidence > 0
+                and top < y2
+                and bottom > y1
+                and (right < x1 if direction == "left" else left > x2)
+            ):
+                return Decision(Match(self.index.frames[i], float(ranks[i] / 2)), "supported")
+        return original
 
     def inspect(self, row: int, obj: ObjectRequest) -> tuple[Region, bool]:
         if self.index.thumbnails is None:
@@ -166,6 +203,10 @@ class GroundedSearch:
     def decide(self, text: str) -> Decision:
         original = self.base.decide(text)
         prompt = " ".join(text.lower().split()).strip(" .?")
+        if re.search(r"\b(?:left|right) of\b", prompt) and not re.search(
+            r"\b(?:after|before)\b", prompt
+        ):
+            return self.relative(prompt, original)
         if (
             HUMAN.search(prompt)
             and re.search(r"\b(?:jump|leap|hop)(?:s|ing|ping|ed|ped)?\b", prompt)

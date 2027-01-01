@@ -94,6 +94,20 @@ class Search:
         prompt = re.sub(r"^(?:find|show)(?: me)?\s+", "", text.strip(), flags=re.IGNORECASE).strip(
             " .?"
         )
+        leading = re.fullmatch(r"(after|before)\s+(.+?),\s*(.+)", prompt, re.I)
+        if leading:
+            relation, cue, target = leading.groups()
+            if re.match(r"\w+ing\b", cue, re.I):
+                cue = "a person " + cue
+            reference = self.scores(cue)
+            support = ordered_support(self.index, reference, relation.lower() == "after")
+            visual = self.scores(target)
+            carried = re.search(
+                r"\bwith (?:the |a |an )?(.+? on (?:their|his|her) \w+)", target, re.I
+            )
+            if carried:
+                visual = (2 * visual + self.cosine("a " + carried[1])) / 3
+            return np.asarray(visual - (reference.max() - support), dtype=np.float32)
         parts = re.split(r"\s+(after|before)\s+", prompt, maxsplit=1, flags=re.IGNORECASE)
         if len(parts) != 3:
             scores = self.cosine(prompt or text)
@@ -107,6 +121,7 @@ class Search:
                     scores[self.anchor_rows] += details.bonus(self.index.fine, vector)
             return scores
         target, relation, cue = parts
+        target = target.rstrip(",")
         if re.match(r"\d", cue):
             return self.cosine(prompt)
         refs = re.sub(
@@ -117,7 +132,11 @@ class Search:
             evidence = self.cosine(ref)
             prior = ordered_support(self.index, evidence, relation.lower() == "after")
             penalties.append(evidence.max() - prior)
-        return np.asarray(self.cosine(target) - np.mean(penalties, axis=0), dtype=np.float32)
+        visual = self.cosine(target)
+        crossing = re.match(r"(.+?)\s+(?:crossing|passing|driving|moving)\s+", target, re.I)
+        if crossing:
+            visual = 0.5 * (visual + self.cosine(crossing[1]))
+        return np.asarray(visual - np.mean(penalties, axis=0), dtype=np.float32)
 
     def best(self, text: str) -> Match:
         scores = self.scores(text)
