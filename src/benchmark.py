@@ -10,7 +10,7 @@ from .common import queries, write_json
 from .encoder import TextEncoder
 from .index import Index
 from .retrieval import Search
-from .weights import MODELS
+from .weights import MODELS, POSE_REPO, POSE_REVISION
 
 
 def measure(directory: Path, prompts: Path, repeats: int) -> dict[str, object]:
@@ -44,6 +44,9 @@ def measure(directory: Path, prompts: Path, repeats: int) -> dict[str, object]:
         "revision": model.revision,
         "device": "CPUExecutionProvider",
         "center_crop": ix.center_crop,
+        "tiles_per_frame": ix.regions.shape[1] if ix.regions is not None else 0,
+        "pose_model": POSE_REPO + "/yolov8n-pose.onnx" if ix.poses is not None else None,
+        "pose_revision": POSE_REVISION if ix.poses is not None else None,
         "fps": ix.rate,
         "frames": len(ix.frames),
         "index_bytes": (directory / "frames.npz").stat().st_size,
