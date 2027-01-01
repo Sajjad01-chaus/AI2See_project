@@ -56,6 +56,21 @@ def test_flat_gallery_and_missing_object_do_not_verify_a_match() -> None:
     assert verifier(0.001).decide("a piano").reason == "weak_object"
 
 
+def test_second_instance_must_really_contain_requested_color() -> None:
+    class Pair:
+        def locate(self, image: Pixels, phrase: str) -> Region:
+            return Region(0.8, (0, 0, 32, 32) if phrase == "car" else (32, 0, 64, 32))
+
+    search = verifier(0.8)
+    search.detector = Pair()
+    image = Image.new("RGB", (64, 32), "white")
+    image.paste("red", (32, 0, 64, 32))
+    search.index.thumbnails = [pack(image)] * 2
+    assert search.decide("a red car").reason == "supported"
+    assert search.decide("a blue car").reason == "missing_color"
+    assert search.decide("a car with a green roof").reason == "missing_color"
+
+
 def test_unreadable_preview_is_a_failure() -> None:
     search = verifier(0.8)
     search.index.thumbnails = [b"broken", b"broken"]

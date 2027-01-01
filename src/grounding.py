@@ -94,6 +94,11 @@ class GroundedSearch:
             return region, True
         if color_supported(image, obj.color, region):
             return region, True
+        # A second instance may match the color better than the top category box.
+        if region.confidence >= 0.10:
+            specific = self.detector.locate(image, f"{obj.color} {obj.name}")
+            if specific.confidence >= 0.10 and color_supported(image, obj.color, specific):
+                return specific, True
         # A description of someone on a seat can refer to a different seat in the view.
         return region, obj.secondary and color_supported(image, obj.color, Region(0, region.box))
 
@@ -179,6 +184,11 @@ class GroundedSearch:
             if contexts is not None and contexts.max() - contexts[clip] > 0.015:
                 return replace(original, reason="wrong_setting")
         region, hue_ok = self.inspect(i, obj)
+        attribute = re.search(r"\bwith (?:an? |the )?(" + "|".join(HUES) + r")\s+\w+", prompt)
+        if attribute and not color_supported(
+            unpack(self.index.thumbnails[i]), attribute[1], Region(0, region.box)
+        ):
+            return replace(original, reason="missing_color")
         if obj.secondary:
             if hue_ok or original.reason != "supported":
                 return original
