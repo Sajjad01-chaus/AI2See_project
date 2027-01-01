@@ -35,6 +35,11 @@ def parser() -> argparse.ArgumentParser:
     search.add_argument("--index", type=Path, required=True)
     search.add_argument("--queries", type=Path, required=True)
     search.add_argument("--out", type=Path, required=True)
+    search.add_argument(
+        "--raw",
+        action="store_true",
+        help="Use the original text without temporal scoring or cleanup",
+    )
     return root
 
 
@@ -57,7 +62,7 @@ def run(args: argparse.Namespace) -> None:
         return
     items = queries(args.queries)
     ix = Index.load(args.index)
-    search = Search(ix, TextEncoder(ix.model))
+    search = Search(ix, TextEncoder(ix.model), args.raw)
     answers = []
     for q in items:
         start = perf_counter()
