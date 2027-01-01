@@ -1,0 +1,422 @@
+[
+  {
+    "model": "Xenova/clip-vit-base-patch32",
+    "revision": "6b7c523703ae26e39be4b03774966f8571c7f523",
+    "device": "CPUExecutionProvider",
+    "center_crop": false,
+    "fps": 2.0,
+    "frames": 240,
+    "index_bytes": 541728,
+    "warm_queries": 50,
+    "mean_ms": 8.271,
+    "median_ms": 6.415,
+    "p95_ms": 17.007,
+    "results": [
+      {
+        "id": "Q01",
+        "raw": [
+          "V1",
+          8.0
+        ],
+        "ranked": [
+          "V1",
+          23.0
+        ]
+      },
+      {
+        "id": "Q02",
+        "raw": [
+          "V2",
+          19.0
+        ],
+        "ranked": [
+          "V2",
+          19.0
+        ]
+      },
+      {
+        "id": "Q03",
+        "raw": [
+          "V2",
+          35.5
+        ],
+        "ranked": [
+          "V2",
+          35.5
+        ]
+      },
+      {
+        "id": "Q04",
+        "raw": [
+          "V1",
+          5.0
+        ],
+        "ranked": [
+          "V1",
+          5.0
+        ]
+      },
+      {
+        "id": "Q05",
+        "raw": [
+          "V2",
+          19.0
+        ],
+        "ranked": [
+          "V2",
+          54.5
+        ]
+      }
+    ]
+  },
+  {
+    "model": "Xenova/clip-vit-base-patch32",
+    "revision": "6b7c523703ae26e39be4b03774966f8571c7f523",
+    "device": "CPUExecutionProvider",
+    "center_crop": false,
+    "fps": 1.0,
+    "frames": 120,
+    "index_bytes": 271376,
+    "warm_queries": 50,
+    "mean_ms": 8.412,
+    "median_ms": 6.367,
+    "p95_ms": 17.253,
+    "results": [
+      {
+        "id": "Q01",
+        "raw": [
+          "V1",
+          10.0
+        ],
+        "ranked": [
+          "V1",
+          24.0
+        ]
+      },
+      {
+        "id": "Q02",
+        "raw": [
+          "V2",
+          17.0
+        ],
+        "ranked": [
+          "V2",
+          20.0
+        ]
+      },
+      {
+        "id": "Q03",
+        "raw": [
+          "V2",
+          35.0
+        ],
+        "ranked": [
+          "V2",
+          31.0
+        ]
+      },
+      {
+        "id": "Q04",
+        "raw": [
+          "V1",
+          5.0
+        ],
+        "ranked": [
+          "V1",
+          5.0
+        ]
+      },
+      {
+        "id": "Q05",
+        "raw": [
+          "V2",
+          35.0
+        ],
+        "ranked": [
+          "V2",
+          49.0
+        ]
+      }
+    ]
+  },
+  {
+    "model": "Xenova/clip-vit-base-patch32",
+    "revision": "6b7c523703ae26e39be4b03774966f8571c7f523",
+    "device": "CPUExecutionProvider",
+    "center_crop": false,
+    "fps": 4.0,
+    "frames": 480,
+    "index_bytes": 1087208,
+    "warm_queries": 50,
+    "mean_ms": 7.646,
+    "median_ms": 5.881,
+    "p95_ms": 15.836,
+    "results": [
+      {
+        "id": "Q01",
+        "raw": [
+          "V1",
+          36.5
+        ],
+        "ranked": [
+          "V1",
+          20.766667
+        ]
+      },
+      {
+        "id": "Q02",
+        "raw": [
+          "V2",
+          19.5
+        ],
+        "ranked": [
+          "V2",
+          19.5
+        ]
+      },
+      {
+        "id": "Q03",
+        "raw": [
+          "V2",
+          35.266667
+        ],
+        "ranked": [
+          "V2",
+          35.266667
+        ]
+      },
+      {
+        "id": "Q04",
+        "raw": [
+          "V2",
+          50.0
+        ],
+        "ranked": [
+          "V1",
+          15.266667
+        ]
+      },
+      {
+        "id": "Q05",
+        "raw": [
+          "V2",
+          35.266667
+        ],
+        "ranked": [
+          "V2",
+          59.5
+        ]
+      }
+    ]
+  },
+  {
+    "model": "Xenova/clip-vit-base-patch32",
+    "revision": "6b7c523703ae26e39be4b03774966f8571c7f523",
+    "device": "CPUExecutionProvider",
+    "center_crop": true,
+    "fps": 2.0,
+    "frames": 240,
+    "index_bytes": 541724,
+    "warm_queries": 50,
+    "mean_ms": 7.909,
+    "median_ms": 6.042,
+    "p95_ms": 16.22,
+    "results": [
+      {
+        "id": "Q01",
+        "raw": [
+          "V1",
+          39.0
+        ],
+        "ranked": [
+          "V1",
+          54.0
+        ]
+      },
+      {
+        "id": "Q02",
+        "raw": [
+          "V2",
+          15.0
+        ],
+        "ranked": [
+          "V2",
+          15.0
+        ]
+      },
+      {
+        "id": "Q03",
+        "raw": [
+          "V2",
+          35.5
+        ],
+        "ranked": [
+          "V2",
+          35.5
+        ]
+      },
+      {
+        "id": "Q04",
+        "raw": [
+          "V2",
+          33.5
+        ],
+        "ranked": [
+          "V2",
+          33.5
+        ]
+      },
+      {
+        "id": "Q05",
+        "raw": [
+          "V2",
+          35.5
+        ],
+        "ranked": [
+          "V2",
+          51.5
+        ]
+      }
+    ]
+  },
+  {
+    "model": "Xenova/clip-vit-base-patch32",
+    "revision": "6b7c523703ae26e39be4b03774966f8571c7f523",
+    "device": "CPUExecutionProvider",
+    "center_crop": true,
+    "fps": 4,
+    "frames": 480,
+    "index_bytes": 1087196,
+    "warm_queries": 50,
+    "mean_ms": 8.083,
+    "median_ms": 6.193,
+    "p95_ms": 16.455,
+    "results": [
+      {
+        "id": "Q01",
+        "raw": [
+          "V1",
+          38.5
+        ],
+        "ranked": [
+          "V1",
+          38.5
+        ]
+      },
+      {
+        "id": "Q02",
+        "raw": [
+          "V2",
+          16.266667
+        ],
+        "ranked": [
+          "V2",
+          16.5
+        ]
+      },
+      {
+        "id": "Q03",
+        "raw": [
+          "V2",
+          33.766667
+        ],
+        "ranked": [
+          "V2",
+          33.766667
+        ]
+      },
+      {
+        "id": "Q04",
+        "raw": [
+          "V2",
+          48.5
+        ],
+        "ranked": [
+          "V2",
+          48.5
+        ]
+      },
+      {
+        "id": "Q05",
+        "raw": [
+          "V2",
+          35.266667
+        ],
+        "ranked": [
+          "V2",
+          48.5
+        ]
+      }
+    ]
+  },
+  {
+    "model": "onnx-community/siglip2-base-patch16-384-ONNX",
+    "revision": "99f5d40afb5331b81eecee4bb02c360fbb9cdf8a",
+    "device": "CPUExecutionProvider",
+    "center_crop": false,
+    "fps": 4,
+    "frames": 480,
+    "index_bytes": 1578732,
+    "warm_queries": 50,
+    "mean_ms": 38.758,
+    "median_ms": 27.785,
+    "p95_ms": 86.153,
+    "results": [
+      {
+        "id": "Q01",
+        "raw": [
+          "V1",
+          31.0
+        ],
+        "ranked": [
+          "V1",
+          46.0
+        ]
+      },
+      {
+        "id": "Q02",
+        "raw": [
+          "V2",
+          19.5
+        ],
+        "ranked": [
+          "V2",
+          18.0
+        ]
+      },
+      {
+        "id": "Q03",
+        "raw": [
+          "V2",
+          34.266667
+        ],
+        "ranked": [
+          "V2",
+          35.266667
+        ]
+      },
+      {
+        "id": "Q04",
+        "raw": [
+          "V1",
+          31.5
+        ],
+        "ranked": [
+          "V1",
+          31.5
+        ]
+      },
+      {
+        "id": "Q05",
+        "raw": [
+          "V2",
+          20.266667
+        ],
+        "ranked": [
+          "V2",
+          35.266667
+        ]
+      }
+    ]
+  }
+]

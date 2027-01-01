@@ -1,0 +1,142 @@
+[
+  {
+    "model": "Xenova/clip-vit-base-patch32",
+    "revision": "6b7c523703ae26e39be4b03774966f8571c7f523",
+    "device": "CPUExecutionProvider",
+    "center_crop": false,
+    "fps": 2.0,
+    "frames": 240,
+    "index_bytes": 541728,
+    "warm_queries": 50,
+    "mean_ms": 5.901,
+    "median_ms": 5.838,
+    "p95_ms": 6.759,
+    "results": [
+      {
+        "id": "P1",
+        "raw": [
+          "V1",
+          19.5
+        ],
+        "ranked": [
+          "V1",
+          19.5
+        ]
+      },
+      {
+        "id": "P2",
+        "raw": [
+          "V2",
+          19.0
+        ],
+        "ranked": [
+          "V2",
+          19.0
+        ]
+      },
+      {
+        "id": "P3",
+        "raw": [
+          "V2",
+          35.5
+        ],
+        "ranked": [
+          "V2",
+          35.5
+        ]
+      },
+      {
+        "id": "P4",
+        "raw": [
+          "V2",
+          34.0
+        ],
+        "ranked": [
+          "V2",
+          34.0
+        ]
+      },
+      {
+        "id": "P5",
+        "raw": [
+          "V2",
+          54.5
+        ],
+        "ranked": [
+          "V2",
+          54.5
+        ]
+      }
+    ]
+  },
+  {
+    "model": "onnx-community/siglip2-base-patch16-384-ONNX",
+    "revision": "99f5d40afb5331b81eecee4bb02c360fbb9cdf8a",
+    "device": "CPUExecutionProvider",
+    "center_crop": false,
+    "fps": 4,
+    "frames": 480,
+    "index_bytes": 1578732,
+    "warm_queries": 50,
+    "mean_ms": 24.361,
+    "median_ms": 24.563,
+    "p95_ms": 27.017,
+    "results": [
+      {
+        "id": "P1",
+        "raw": [
+          "V1",
+          56.5
+        ],
+        "ranked": [
+          "V1",
+          56.5
+        ]
+      },
+      {
+        "id": "P2",
+        "raw": [
+          "V2",
+          15.266667
+        ],
+        "ranked": [
+          "V2",
+          15.266667
+        ]
+      },
+      {
+        "id": "P3",
+        "raw": [
+          "V2",
+          35.5
+        ],
+        "ranked": [
+          "V2",
+          35.5
+        ]
+      },
+      {
+        "id": "P4",
+        "raw": [
+          "V1",
+          31.5
+        ],
+        "ranked": [
+          "V1",
+          31.5
+        ]
+      },
+      {
+        "id": "P5",
+        "raw": [
+          "V2",
+          30.766667
+        ],
+        "ranked": [
+          "V2",
+          30.766667
+        ]
+      }
+    ]
+  }
+]
