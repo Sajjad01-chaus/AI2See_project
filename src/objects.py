@@ -1,7 +1,7 @@
 """Open-vocabulary verification on a single shortlisted preview."""
 
 from dataclasses import dataclass
-from pathlib import Path
+from functools import cached_property
 from typing import Protocol
 
 import cv2
@@ -11,6 +11,7 @@ import onnxruntime as ort
 from .colors import HUES
 from .encoder import Matrix, Text
 from .previews import Pixels
+from .weights import world_asset
 
 
 @dataclass(frozen=True)
@@ -44,12 +45,18 @@ def top_region(output: Matrix, w: int, h: int) -> Region:
 
 
 class World:
-    def __init__(self, path: Path, encoder: Text):
+    def __init__(self, encoder: Text):
+        self.encoder = encoder
+
+    @cached_property
+    def net(self) -> ort.InferenceSession:
         opts = ort.SessionOptions()
         opts.intra_op_num_threads = 4
-        self.net = ort.InferenceSession(str(path), opts, providers=["CPUExecutionProvider"])
-        self.encoder = encoder
-        self.background = encoder.encode([" "])[0]
+        return ort.InferenceSession(str(world_asset()), opts, providers=["CPUExecutionProvider"])
+
+    @cached_property
+    def background(self) -> Matrix:
+        return np.asarray(self.encoder.encode([" "])[0], dtype=np.float32)
 
     def locate(self, image: Pixels, phrase: str) -> Region:
         h, w = image.shape[:2]

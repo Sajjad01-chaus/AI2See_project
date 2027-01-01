@@ -14,7 +14,9 @@ from onnxruntime.capi.onnxruntime_pybind11_state import (
 from src.common import log, queries, write_json
 from src.encoder import TextEncoder, VisionEncoder
 from src.evidence import EvidenceSearch
+from src.grounding import GroundedSearch
 from src.index import Index, build
+from src.objects import World
 from src.pose import PoseDetector
 from src.retrieval import Search
 from src.weights import MODELS, pose_asset
@@ -44,6 +46,7 @@ def parser() -> argparse.ArgumentParser:
     search.add_argument("--out", type=Path, required=True)
     modes = search.add_mutually_exclusive_group()
     modes.add_argument("--rank-only", action="store_true", help="Reproduce the Stage 2 ranker")
+    modes.add_argument("--first-pass", action="store_true", help="Use the first Stage 3 release")
     modes.add_argument(
         "--raw",
         action="store_true",
@@ -80,7 +83,11 @@ def run(args: argparse.Namespace) -> None:
     items = queries(args.queries)
     ix = Index.load(args.index)
     search = Search(ix, TextEncoder(ix.model), args.raw)
-    verifier = None if args.raw or args.rank_only else EvidenceSearch(search)
+    verifier: EvidenceSearch | GroundedSearch | None = None
+    if not args.raw and not args.rank_only:
+        verifier = EvidenceSearch(search)
+        if ix.thumbnails is not None and not args.first_pass:
+            verifier = GroundedSearch(verifier, World(search.encoder))
     answers = []
     for q in items:
         start = perf_counter()
